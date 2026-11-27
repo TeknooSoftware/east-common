@@ -25,12 +25,15 @@ declare(strict_types=1);
 
 namespace Teknoo\Tests\East\Common\Recipe\Step;
 
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
+use SensitiveParameter;
 use Teknoo\East\Foundation\Manager\ManagerInterface;
 use Teknoo\East\Common\Query\Enum\Direction;
 use Teknoo\East\Common\Recipe\Step\ExtractOrder;
+use Throwable;
 
 /**
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -270,6 +273,63 @@ class ExtractOrderTest extends TestCase
         $manager = $this->createMock(ManagerInterface::class);
         $manager->expects($this->never())->method('updateWorkPlan');
         $manager->expects($this->once())->method('error');
+
+        $this->assertInstanceOf(
+            ExtractOrder::class,
+            $this->buildStep()(
+                $request,
+                $manager,
+                Direction::Desc,
+                'id'
+            )
+        );
+    }
+
+    public function testInvokeWithInvalidParameterGivesABadRequestError(): void
+    {
+        $request = $this->createStub(ServerRequestInterface::class);
+        $request->method('getQueryParams')->willReturn([
+            'order' => 'createdAt',
+            'direction' => 'Foo'
+        ]);
+
+        $manager = $this->createMock(ManagerInterface::class);
+        $manager->expects($this->never())->method('updateWorkPlan');
+        $manager->expects($this->once())
+            ->method('error')
+            ->with($this->callback(
+                static fn (#[SensitiveParameter] Throwable $error): bool => $error instanceof InvalidArgumentException
+                    && 400 === $error->getCode()
+                    && 'teknoo.east.common.order.error.invalid_direction' === $error->getMessage(),
+            ));
+
+        $this->assertInstanceOf(
+            ExtractOrder::class,
+            $this->buildStep()(
+                $request,
+                $manager,
+                Direction::Desc,
+                'id'
+            )
+        );
+    }
+
+    public function testInvokeWithNonScalarParameter(): void
+    {
+        $request = $this->createStub(ServerRequestInterface::class);
+        $request->method('getQueryParams')->willReturn([
+            'order' => 'createdAt',
+            'direction' => ['ASC']
+        ]);
+
+        $manager = $this->createMock(ManagerInterface::class);
+        $manager->expects($this->never())->method('updateWorkPlan');
+        $manager->expects($this->once())
+            ->method('error')
+            ->with($this->callback(
+                static fn (#[SensitiveParameter] Throwable $error): bool => $error instanceof InvalidArgumentException
+                    && 400 === $error->getCode(),
+            ));
 
         $this->assertInstanceOf(
             ExtractOrder::class,

@@ -1,5 +1,11 @@
 # Teknoo Software - Common - Change Log
 
+## [4.10.5] - Release pending
+### Stable Release
+#### Fixes
+- `ExtractOrder` refuses with a 400 every `direction` other than `ASC` or `DESC`, whatever its case. A wrong value
+  answered a 500, and a non scalar value was ignored.
+
 ## [4.10.4] - Release pending
 ### Stable Release
 #### Fixes

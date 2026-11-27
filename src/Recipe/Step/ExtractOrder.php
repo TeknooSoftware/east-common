@@ -67,10 +67,18 @@ class ExtractOrder
         $orderValue = $request->getAttribute('order') ?? $queryParams['order'] ?? null;
 
         $direction = $defaultOrderDirection;
-        if (is_scalar($directionValue)) {
-            $direction = match ($value = strtoupper((string) $directionValue)) {
+        if (null !== $directionValue) {
+            $value = '';
+            if (is_scalar($directionValue)) {
+                $value = strtoupper((string) $directionValue);
+            }
+
+            $direction = match ($value) {
                 'ASC', 'DESC' => Direction::from($value),
-                default => throw new InvalidArgumentException('Invalid direction value %value'),
+                default => throw new InvalidArgumentException(
+                    message: 'teknoo.east.common.order.error.invalid_direction',
+                    code: 400,
+                ),
             };
         }
 

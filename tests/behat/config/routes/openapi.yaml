@@ -1,0 +1,14 @@
+# OpenAPI document of the JSON API routes of the tests, imported as an application does
+_teknoo_common_tests_openapi_document:
+    resource: '@TeknooEastCommonBundle/config/openapi_document_routing.yaml'
+    prefix: '/documentation/api'
+    defaults:
+        openApiTitle: 'East Common tests'
+        openApiVersion: '1.0.0'
+        openApiDescription: 'API of the tests'
+        openApiPaths: ['^/api/', '^/secured-api/v1/(login|jwt)']
+        openApiSecuritySchemes:
+            bearerAuth:
+                type: 'http'
+                scheme: 'bearer'
+                bearerFormat: 'JWT'

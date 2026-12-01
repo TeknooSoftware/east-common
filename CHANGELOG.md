@@ -1,5 +1,11 @@
 # Teknoo Software - Common - Change Log
 
+## [4.11.0] - Release pending
+### Stable Release
+#### Evolutions
+- OpenAPI 3.1 document of the JSON API, built from the routes with `api` and their defaults, completed by the route
+  option `openapi`: import `openapi_document_routing.yaml`. The JWT routes of the bundle describe their body and answer.
+
 ## [4.10.6] - 2026-12-01
 ### Stable Release
 #### Security
@@ -19,7 +25,7 @@
 - With Doctrine ODM, a `NotEqual` criteria is converted into `{field: {$ne: value}}`, like the other operators. It was
   converted into a top-level `{$ne: {field: value}}`, which MongoDB refuses (`FindBySlugQuery` used it).
 
-## [4.10.3] - 2026-11-18
+## [4.10.3] - Release pending
 ### Stable Release
 #### Fixes
 - `RenderError` gives the code of the error to the response as its HTTP status only when the HTTP standard defines it

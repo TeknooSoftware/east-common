@@ -44,6 +44,7 @@ use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierCommandInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\PrepareRecoveryAccessEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderMediaEndPointInterface;
+use Teknoo\East\Common\Contracts\Recipe\Plan\RenderOpenApiDocumentEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderStaticContentEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormHandlingInterface;
@@ -51,6 +52,7 @@ use Teknoo\East\Common\Contracts\Recipe\Step\FormProcessingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\GetStreamFromMediaInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ListObjectsAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ObjectAccessControlInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\SearchFormLoaderInterface;
@@ -74,6 +76,7 @@ use Teknoo\East\Common\Recipe\Plan\MinifierCommand;
 use Teknoo\East\Common\Recipe\Plan\MinifierEndPoint;
 use Teknoo\East\Common\Recipe\Plan\PrepareRecoveryAccessEndPoint;
 use Teknoo\East\Common\Recipe\Plan\RenderMediaEndPoint;
+use Teknoo\East\Common\Recipe\Plan\RenderOpenApiDocumentEndPoint;
 use Teknoo\East\Common\Recipe\Plan\RenderStaticContentEndPoint;
 use Teknoo\East\Common\Recipe\Step\CreateObject;
 use Teknoo\East\Common\Recipe\Step\DeleteObject;
@@ -87,6 +90,7 @@ use Teknoo\East\Common\Recipe\Step\FrontAsset\MinifyAssets;
 use Teknoo\East\Common\Recipe\Step\FrontAsset\PersistAsset;
 use Teknoo\East\Common\Recipe\Step\FrontAsset\ReturnFile;
 use Teknoo\East\Common\Recipe\Step\InitParametersBag;
+use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
 use Teknoo\East\Common\Recipe\Step\JumpIf;
 use Teknoo\East\Common\Recipe\Step\JumpIfNot;
 use Teknoo\East\Common\Recipe\Step\LoadListObjects;
@@ -591,6 +595,24 @@ return [
 
         return new RenderStaticContentEndPoint(
             $container->get(OriginalRecipeInterface::class . ':Static'),
+            $container->get(Render::class),
+            $container->get(RenderError::class),
+            $defaultErrorTemplate,
+        );
+    },
+
+    BuildOpenApiDocument::class => create(),
+
+    RenderOpenApiDocumentEndPointInterface::class => get(RenderOpenApiDocumentEndPoint::class),
+    RenderOpenApiDocumentEndPoint::class => static function (
+        ContainerInterface $container,
+    ): RenderOpenApiDocumentEndPoint {
+        $defaultErrorTemplate = $container->get('teknoo.east.common.get_default_error_template');
+
+        return new RenderOpenApiDocumentEndPoint(
+            $container->get(OriginalRecipeInterface::class . ':Static'),
+            $container->get(ListApiRoutesInterface::class),
+            $container->get(BuildOpenApiDocument::class),
             $container->get(Render::class),
             $container->get(RenderError::class),
             $defaultErrorTemplate,

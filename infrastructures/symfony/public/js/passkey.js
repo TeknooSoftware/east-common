@@ -26,12 +26,13 @@
  * - Sign in: a button `data-teknoo-passkey-sign-in`, with `data-options-url` (the route
  *   `_teknoo_common_passkeys_login_options`) and `data-form` (the selector of the form posted to the check path of
  *   the firewall). This form has a hidden field `data-teknoo-passkey-credential`.
- * - Registration: a form `data-teknoo-passkey-register`, with `data-options` (the JSON `passkeyCreationOptions` of the
- *   view) and a hidden field `data-teknoo-passkey-credential`.
- * - Errors (optional, on the button or on the form): `data-error-target`, the selector of an element that shows the
- *   text of `data-error-message` when the browser refuses or the user cancels.
+ * - Registration: the hidden field of the answer, in the form, with `data-teknoo-passkey-register`,
+ *   `data-teknoo-passkey-credential` and `data-options` (the JSON `passkeyCreationOptions` of the view). A submit
+ *   button with its own `formaction` (for example to remove a passkey) posts the form without a ceremony.
+ * - Errors (optional, on the button or on the field): `data-error-target`, the selector of an element that shows the
+ *   text of `data-error-message` when the browser refuses, when the user cancels, or without WebAuthn.
  *
- * Without WebAuthn in the browser, the buttons and the forms are hidden.
+ * Without WebAuthn in the browser, the sign in buttons are hidden.
  */
 (function () {
     'use strict';
@@ -127,16 +128,16 @@
         });
     };
 
-    const register = function (form) {
-        const options = JSON.parse(form.dataset.options);
+    const register = function (field) {
+        const options = JSON.parse(field.dataset.options);
         options.challenge = toBuffer(options.challenge);
         options.user.id = toBuffer(options.user.id);
         options.excludeCredentials = decodeDescriptors(options.excludeCredentials);
 
         navigator.credentials.create({publicKey: options}).then(function (credential) {
-            submitWithCredential(form, credential);
+            submitWithCredential(field.form, credential);
         }).catch(function (error) {
-            showError(form, error);
+            showError(field, error);
         });
     };
 
@@ -156,16 +157,21 @@
             });
         });
 
-        document.querySelectorAll('form[data-teknoo-passkey-register]').forEach(function (form) {
-            if (!supported) {
-                form.hidden = true;
+        document.querySelectorAll('[data-teknoo-passkey-register]').forEach(function (field) {
+            field.form.addEventListener('submit', function (event) {
+                if (event.submitter?.hasAttribute('formaction')) {
+                    return;
+                }
 
-                return;
-            }
-
-            form.addEventListener('submit', function (event) {
                 event.preventDefault();
-                register(form);
+
+                if (!supported) {
+                    showError(field, new Error('WebAuthn is not available'));
+
+                    return;
+                }
+
+                register(field);
             });
         });
     });

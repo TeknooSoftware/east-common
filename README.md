@@ -641,15 +641,20 @@ dependency. The application adds it to a set of the minifier, and writes the HTM
 <p id="passkey-error" hidden></p>
 
 {# Page of the passkeys, the view has `passkeyCreationOptions` #}
-{{ form_start(formView, {'attr': {'data-teknoo-passkey-register': '', 'data-options': passkeyCreationOptions}}) }}
+{{ form_start(formView) }}
     {{ form_row(formView.name) }}
-    {{ form_widget(formView.credential, {'attr': {'data-teknoo-passkey-credential': ''}}) }}
+    {{ form_widget(formView.credential, {'attr': {
+        'data-teknoo-passkey-register': '',
+        'data-teknoo-passkey-credential': '',
+        'data-options': passkeyCreationOptions,
+    }}) }}
     <button type="submit">Add a passkey</button>
 {{ form_end(formView) }}
 ```
 
 A passkey is removed with a `POST` request to `_teknoo_common_passkeys_delete`, with the CSRF token
-`teknoo_east_common_passkeys_delete` in `_token`.
+`teknoo_east_common_passkeys_delete` in `_token`. In the registration form, a submit button with its own
+`formaction` (and `formnovalidate`) posts the form without a ceremony.
 
 Support this project
 ---------------------

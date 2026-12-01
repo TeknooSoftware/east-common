@@ -91,7 +91,11 @@
     };
 
     const showError = function (element, error) {
-        const target = document.querySelector(element.dataset.errorTarget ?? '');
+        if (!element.dataset.errorTarget) {
+            return;
+        }
+
+        const target = document.querySelector(element.dataset.errorTarget);
         if (target) {
             target.textContent = element.dataset.errorMessage ?? error.message;
             target.hidden = false;

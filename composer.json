@@ -63,7 +63,7 @@
         "teknoo/immutable": "^3.0.22",
         "teknoo/states": "^7.1.12",
         "teknoo/recipe": "^7.3",
-        "teknoo/east-foundation": "^9.4"
+        "teknoo/east-foundation": "^9.5.3"
     },
     "require-dev": {
         "ext-mongodb" : "*",

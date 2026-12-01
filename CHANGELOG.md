@@ -1,18 +1,25 @@
 # Teknoo Software - Common - Change Log
 
-## [4.10.5] - Release pending
+## [4.10.6] - 2026-12-01
+### Stable Release
+#### Security
+- The query and the body of a request cannot give `objectViewKey`, `objectInstance` and `viewParameters` to `Render`
+  anymore: they are added to `teknoo.east.processor.protected_parameters`. Requires East Foundation 9.5.3. An
+  application that defines again this list must add them.
+
+## [4.10.5] - 2026-11-27
 ### Stable Release
 #### Fixes
 - `ExtractOrder` refuses with a 400 every `direction` other than `ASC` or `DESC`, whatever its case. A wrong value
   answered a 500, and a non scalar value was ignored.
 
-## [4.10.4] - Release pending
+## [4.10.4] - 2026-11-19
 ### Stable Release
 #### Fixes
 - With Doctrine ODM, a `NotEqual` criteria is converted into `{field: {$ne: value}}`, like the other operators. It was
   converted into a top-level `{$ne: {field: value}}`, which MongoDB refuses (`FindBySlugQuery` used it).
 
-## [4.10.3] - Release pending
+## [4.10.3] - 2026-11-18
 ### Stable Release
 #### Fixes
 - `RenderError` gives the code of the error to the response as its HTTP status only when the HTTP standard defines it

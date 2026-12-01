@@ -48,6 +48,7 @@ use Teknoo\East\CommonBundle\Recipe\Step\EnableTOTP;
 use Teknoo\East\CommonBundle\Recipe\Step\FormHandling;
 use Teknoo\East\CommonBundle\Recipe\Step\FormProcessing;
 use Teknoo\East\CommonBundle\Recipe\Step\GenerateQRCodeTextForTOTP;
+use Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies;
 use Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes;
 use Teknoo\East\CommonBundle\Recipe\Step\RedirectClient;
 use Teknoo\East\CommonBundle\Recipe\Step\RenderForm;
@@ -56,6 +57,7 @@ use Teknoo\East\CommonBundle\Recipe\Step\ValidateTOTP;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormHandlingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormProcessingInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
@@ -106,6 +108,7 @@ return [
 
     //OpenAPI
     ListApiRoutesInterface::class => get(ListApiRoutes::class),
+    DescribeRequestBodiesInterface::class => get(DescribeRequestBodies::class),
 
     //CSRF
     CheckCsrfTokenInterface::class => get(CheckCsrfToken::class),

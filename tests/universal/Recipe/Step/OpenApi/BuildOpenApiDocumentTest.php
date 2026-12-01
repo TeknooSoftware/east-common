@@ -43,10 +43,15 @@ class BuildOpenApiDocumentTest extends TestCase
     /**
      * @param array<int, array<string, mixed>> $routes
      * @param array<string, mixed> $securitySchemes
+     * @param array<string, array<string, mixed>> $requestBodies
      * @return array<string, mixed>
      */
-    private function build(array $routes, string $description = '', array $securitySchemes = []): array
-    {
+    private function build(
+        array $routes,
+        string $description = '',
+        array $securitySchemes = [],
+        array $requestBodies = [],
+    ): array {
         $bag = new ParametersBag();
 
         self::assertInstanceOf(
@@ -58,6 +63,7 @@ class BuildOpenApiDocumentTest extends TestCase
                 openApiVersion: '1.2.3',
                 openApiDescription: $description,
                 openApiSecuritySchemes: $securitySchemes,
+                openApiRequestBodies: $requestBodies,
             ),
         );
 
@@ -307,6 +313,26 @@ class BuildOpenApiDocumentTest extends TestCase
             ],
             $document['paths'],
         );
+    }
+
+    public function testTheBodyOfARouteWithAFormIsDescribed(): void
+    {
+        $schema = ['type' => 'object', 'properties' => ['name' => ['type' => 'string']]];
+
+        $document = $this->build(
+            [
+                $this->route('edit', '/item', ['GET', 'POST'], ['formClass' => 'Form']),
+                $this->route('other', '/other', ['POST'], ['formClass' => 'Form']),
+            ],
+            requestBodies: ['edit' => $schema],
+        );
+
+        self::assertSame(
+            ['required' => true, 'content' => ['application/json' => ['schema' => $schema]]],
+            $document['paths']['/item']['post']['requestBody'],
+        );
+        self::assertArrayNotHasKey('requestBody', $document['paths']['/item']['get']);
+        self::assertSame($this->body(), $document['paths']['/other']['post']['requestBody']);
     }
 
     public function testTheRouteOptionCompletesTheOperation(): void

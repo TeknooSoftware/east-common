@@ -38,8 +38,9 @@ use function strtolower;
 /**
  * Step to build the OpenAPI 3.1 document of the routes of the JSON API, listed in the workplan under `openApiRoutes`.
  * It deduces each operation from the defaults of its route, as the endpoints of East Common use them, and from the
- * envelopes `{meta, data}` of the Twig extensions of East Common. The route option `openapi` completes or replaces
- * the deduced operation. The step puts the document in the view parameters under `openApiDocument`.
+ * envelopes `{meta, data}` of the Twig extensions of East Common. The schemas of the bodies, in `openApiRequestBodies`,
+ * describe the bodies of the routes with a form. The route option `openapi` completes or replaces the deduced
+ * operation. The step puts the document in the view parameters under `openApiDocument`.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -62,6 +63,7 @@ class BuildOpenApiDocument
     /**
      * @param ApiRoute[] $openApiRoutes
      * @param array<string, mixed> $openApiSecuritySchemes
+     * @param array<string, array<string, mixed>> $openApiRequestBodies
      */
     public function __invoke(
         ParametersBag $bag,
@@ -70,6 +72,7 @@ class BuildOpenApiDocument
         string $openApiVersion,
         string $openApiDescription,
         array $openApiSecuritySchemes,
+        array $openApiRequestBodies = [],
     ): self {
         $info = [
             'title' => $openApiTitle,
@@ -90,7 +93,7 @@ class BuildOpenApiDocument
                     continue;
                 }
 
-                $paths[$route['path']][$httpMethod] = $this->buildOperation($route, $method);
+                $paths[$route['path']][$httpMethod] = $this->buildOperation($route, $method, $openApiRequestBodies);
             }
         }
 
@@ -225,9 +228,10 @@ class BuildOpenApiDocument
 
     /**
      * @param ApiRoute $route
+     * @param array<string, array<string, mixed>> $requestBodies
      * @return array<mixed>
      */
-    private function buildOperation(array $route, string $method): array
+    private function buildOperation(array $route, string $method, array $requestBodies): array
     {
         $defaults = $route['defaults'];
         $hasBody = in_array($method, ['POST', 'PUT', 'PATCH'], true);
@@ -282,7 +286,7 @@ class BuildOpenApiDocument
                 'required' => true,
                 'content' => [
                     'application/json' => [
-                        'schema' => ['type' => 'object'],
+                        'schema' => $requestBodies[$route['name']] ?? ['type' => 'object'],
                     ],
                 ],
             ];

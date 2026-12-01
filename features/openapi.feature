@@ -6,7 +6,7 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
   Background:
     Given I have DI With Symfony initialized for API
 
-  Scenario: Get the OpenAPI document, with operations deduced from the defaults of the routes
+  Scenario: Get the OpenAPI document, with operations deduced from the defaults of the routes and their forms
     When the API client sends a "GET" request to "https://foo.com/documentation/api/openapi.json"
     Then the API response status code is 200
     And the API response is a JSON response
@@ -28,7 +28,18 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "saved": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
@@ -76,7 +87,18 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "saved": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
                 }
@@ -285,7 +307,103 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "saved": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Success",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/ObjectEnvelope"
+                      }
+                    }
+                  }
+                },
+                "400": {
+                  "description": "Invalid form or request",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/FormErrorsEnvelope"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ErrorEnvelope"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "4XX": {
+                  "$ref": "#/components/responses/Error"
+                },
+                "5XX": {
+                  "$ref": "#/components/responses/Error"
+                }
+              }
+            }
+          },
+          "/api/v1/user/{id}": {
+            "put": {
+              "operationId": "_teknoo_common_tests_api_user_edit_put",
+              "parameters": [
+                {
+                  "name": "id",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "lastName": {
+                          "type": "string"
+                        },
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "ROLE_USER",
+                              "ROLE_ADMIN"
+                            ]
+                          }
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "email"
+                        },
+                        "active": {
+                          "type": "boolean"
+                        }
+                      }
                     }
                   }
                 }
@@ -591,7 +709,13 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "expirationDate": {
+                          "type": "string",
+                          "format": "date"
+                        }
+                      }
                     }
                   }
                 }

@@ -326,6 +326,12 @@ services:
             - '@router'
         public: true
 
+    Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies:
+        class: 'Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies'
+        arguments:
+            - '@form.factory'
+        public: true
+
     Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes:
         class: 'Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes'
         arguments:

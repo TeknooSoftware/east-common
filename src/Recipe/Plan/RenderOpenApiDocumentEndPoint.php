@@ -28,6 +28,7 @@ namespace Teknoo\East\Common\Recipe\Plan;
 use Psr\Http\Message\ServerRequestInterface;
 use Stringable;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderOpenApiDocumentEndPointInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
 use Teknoo\East\Common\Recipe\Step\Render;
@@ -54,6 +55,7 @@ class RenderOpenApiDocumentEndPoint implements RenderOpenApiDocumentEndPointInte
     public function __construct(
         RecipeInterface $recipe,
         private readonly ListApiRoutesInterface $listApiRoutes,
+        private readonly DescribeRequestBodiesInterface $describeRequestBodies,
         private readonly BuildOpenApiDocument $buildOpenApiDocument,
         private readonly Render $render,
         private readonly RenderError $renderError,
@@ -74,6 +76,7 @@ class RenderOpenApiDocumentEndPoint implements RenderOpenApiDocumentEndPointInte
         $recipe = $recipe->require(new Ingredient('array', 'openApiSecuritySchemes'));
 
         $recipe = $recipe->cook($this->listApiRoutes, ListApiRoutesInterface::class, [], 10);
+        $recipe = $recipe->cook($this->describeRequestBodies, DescribeRequestBodiesInterface::class, [], 20);
         $recipe = $recipe->cook($this->buildOpenApiDocument, BuildOpenApiDocument::class, [], 40);
         $recipe = $recipe->cook($this->render, Render::class, [], 50);
 

@@ -28,6 +28,7 @@ namespace Teknoo\Tests\East\Common\Recipe\Plan;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Recipe\Plan\RenderOpenApiDocumentEndPoint;
 use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
@@ -48,6 +49,8 @@ class RenderOpenApiDocumentEndPointWithDefaultErrorTemplateTest extends TestCase
     private ?RecipeInterface $recipe = null;
 
     private ?ListApiRoutesInterface $listApiRoutes = null;
+
+    private ?DescribeRequestBodiesInterface $describeRequestBodies = null;
 
     private ?BuildOpenApiDocument $buildOpenApiDocument = null;
 
@@ -74,6 +77,15 @@ class RenderOpenApiDocumentEndPointWithDefaultErrorTemplateTest extends TestCase
         }
 
         return $this->listApiRoutes;
+    }
+
+    public function getDescribeRequestBodies(): DescribeRequestBodiesInterface
+    {
+        if (null === $this->describeRequestBodies) {
+            $this->describeRequestBodies = $this->createStub(DescribeRequestBodiesInterface::class);
+        }
+
+        return $this->describeRequestBodies;
     }
 
     public function getBuildOpenApiDocument(): BuildOpenApiDocument
@@ -114,6 +126,7 @@ class RenderOpenApiDocumentEndPointWithDefaultErrorTemplateTest extends TestCase
         return new RenderOpenApiDocumentEndPoint(
             $this->getRecipe(),
             $this->getListApiRoutes(),
+            $this->getDescribeRequestBodies(),
             $this->getBuildOpenApiDocument(),
             $this->getRender(),
             $this->getRenderError(),

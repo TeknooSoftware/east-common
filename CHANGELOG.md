@@ -5,6 +5,7 @@
 #### Evolutions
 - OpenAPI 3.1 document of the JSON API, built from the routes with `api` and their defaults, completed by the route
   option `openapi`: import `openapi_document_routing.yaml`. The JWT routes of the bundle describe their body and answer.
+- The bodies of the routes with a form are described from the fields of the form, built as in the API.
 
 ## [4.10.6] - 2026-12-01
 ### Stable Release

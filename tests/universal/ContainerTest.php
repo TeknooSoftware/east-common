@@ -56,6 +56,7 @@ use Teknoo\East\Common\Contracts\Recipe\Step\GetStreamFromMediaInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ListObjectsAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ObjectAccessControlInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
@@ -821,6 +822,10 @@ class ContainerTest extends TestCase
         $container = $this->buildContainer();
         $container->set(OriginalRecipeInterface::class, $this->createStub(OriginalRecipeInterface::class));
         $container->set(ListApiRoutesInterface::class, $this->createStub(ListApiRoutesInterface::class));
+        $container->set(
+            DescribeRequestBodiesInterface::class,
+            $this->createStub(DescribeRequestBodiesInterface::class),
+        );
         $container->set(Render::class, $this->createStub(Render::class));
         $container->set(RenderError::class, $this->createStub(RenderError::class));
         $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');

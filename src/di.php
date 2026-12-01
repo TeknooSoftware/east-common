@@ -52,6 +52,7 @@ use Teknoo\East\Common\Contracts\Recipe\Step\FormProcessingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\GetStreamFromMediaInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ListObjectsAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ObjectAccessControlInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
@@ -612,6 +613,7 @@ return [
         return new RenderOpenApiDocumentEndPoint(
             $container->get(OriginalRecipeInterface::class . ':Static'),
             $container->get(ListApiRoutesInterface::class),
+            $container->get(DescribeRequestBodiesInterface::class),
             $container->get(BuildOpenApiDocument::class),
             $container->get(Render::class),
             $container->get(RenderError::class),

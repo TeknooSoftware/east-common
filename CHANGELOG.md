@@ -11,6 +11,7 @@
   `PasskeyToken`: add it to the `security_tokens` of scheb to ask the 2FA after a passkey.
 - Pages of the passkeys of the current user (`passkeys_routing.yaml`): list and registration (form `PasskeyType`),
   removal with `POST` and the CSRF token `teknoo_east_common_passkeys_delete`. The application gives the template.
+- `public/js/passkey.js`, the JS of the browser for the passkeys, without dependency, driven by `data-*` attributes.
 
 ## [4.12.0] - 2026-12-02
 ### Stable Release

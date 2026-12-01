@@ -117,6 +117,7 @@ use Teknoo\East\Foundation\Time\DatesService;
 use Teknoo\Recipe\Recipe;
 use Teknoo\Recipe\RecipeInterface as OriginalRecipeInterface;
 
+use function DI\add;
 use function DI\create;
 use function DI\decorate;
 use function DI\factory;
@@ -124,6 +125,14 @@ use function DI\get;
 use function DI\value;
 
 return [
+    // The view rendered by `Render`: only the route and the steps of a recipe give it, never the query or the body of a
+    // request. An application that defines again this list must keep them
+    'teknoo.east.processor.protected_parameters' => add([
+        'objectViewKey',
+        'objectInstance',
+        'viewParameters',
+    ]),
+
     'teknoo.east.common.get_default_error_template' => factory(
         static function (ContainerInterface $container): Stringable {
             $defaultErrorTemplate = null;

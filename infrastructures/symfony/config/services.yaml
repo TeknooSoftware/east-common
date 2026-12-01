@@ -550,7 +550,8 @@ services:
         class: '%teknoo.east.common.bundle.security.authenticator.passkey.class%'
         abstract: true
         arguments:
-            - '@Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface'
+            # The ceremony is built only to check a sign in, not on each request of the firewall
+            - !service_closure '@Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface'
             - ~ # user provider of the firewall
             - ~ # success handler of the firewall
             - ~ # failure handler of the firewall

@@ -94,8 +94,10 @@ class PasskeyAuthenticatorTest extends TestCase
         ?AuthenticationSuccessHandlerInterface $successHandler = null,
         ?AuthenticationFailureHandlerInterface $failureHandler = null,
     ): PasskeyAuthenticator {
+        $ceremony ??= $this->createStub(PasskeyCeremonyInterface::class);
+
         return new PasskeyAuthenticator(
-            ceremony: $ceremony ?? $this->createStub(PasskeyCeremonyInterface::class),
+            ceremony: static fn (): PasskeyCeremonyInterface => $ceremony,
             userProvider: $provider ?? $this->createStub(UserProviderInterface::class),
             successHandler: $successHandler ?? $this->createStub(AuthenticationSuccessHandlerInterface::class),
             failureHandler: $failureHandler ?? $this->createStub(AuthenticationFailureHandlerInterface::class),
@@ -113,7 +115,16 @@ class PasskeyAuthenticatorTest extends TestCase
 
     public function testSupports(): void
     {
-        $authenticator = $this->buildAuthenticator();
+        //The ceremony is not built to know if a request is supported
+        $authenticator = new PasskeyAuthenticator(
+            ceremony: static fn (): never => throw new RuntimeException('The ceremony must not be built'),
+            userProvider: $this->createStub(UserProviderInterface::class),
+            successHandler: $this->createStub(AuthenticationSuccessHandlerInterface::class),
+            failureHandler: $this->createStub(AuthenticationFailureHandlerInterface::class),
+            httpUtils: new HttpUtils(),
+            userWriter: $this->createStub(SymfonyUserWriter::class),
+            checkPath: '/passkey/check',
+        );
 
         $this->assertTrue($authenticator->supports($this->buildRequest()));
         $this->assertFalse($authenticator->supports(Request::create('https://foo.com/passkey/check')));

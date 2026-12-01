@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace Teknoo\East\CommonBundle\Security\Authenticator;
 
+use Closure;
 use DomainException;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,10 +64,11 @@ use Throwable;
 class PasskeyAuthenticator extends AbstractAuthenticator
 {
     /**
+     * @param Closure(): PasskeyCeremonyInterface $ceremony built only to check a sign in, not on each request
      * @param UserProviderInterface<UserInterface> $userProvider
      */
     public function __construct(
-        private readonly PasskeyCeremonyInterface $ceremony,
+        private readonly Closure $ceremony,
         private readonly UserProviderInterface $userProvider,
         private readonly AuthenticationSuccessHandlerInterface $successHandler,
         private readonly AuthenticationFailureHandlerInterface $failureHandler,
@@ -99,7 +101,7 @@ class PasskeyAuthenticator extends AbstractAuthenticator
             static fn (#[SensitiveParameter] Throwable $error): Throwable => $error,
         );
 
-        $this->ceremony->check($credential, $promise);
+        ($this->ceremony)()->check($credential, $promise);
 
         $user = $promise->fetchResult();
         if ($user instanceof Throwable && !$user instanceof DomainException) {

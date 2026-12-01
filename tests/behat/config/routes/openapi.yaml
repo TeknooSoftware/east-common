@@ -12,3 +12,29 @@ _teknoo_common_tests_openapi_document:
                 type: 'http'
                 scheme: 'bearer'
                 bearerFormat: 'JWT'
+
+# Page of Swagger UI, with the template of the bundle
+_teknoo_common_tests_openapi_ui:
+    resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
+    prefix: '/documentation/api'
+    trailing_slash_on_root: false
+    defaults:
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        viewParameters:
+            openapiUrl: '/documentation/api/openapi.json'
+            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+
+# Page of Swagger UI, with a nonce for a Content-Security-Policy
+_teknoo_common_tests_openapi_ui_with_nonce:
+    resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
+    prefix: '/documentation/api-with-nonce'
+    name_prefix: 'with_nonce'
+    trailing_slash_on_root: false
+    defaults:
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        viewParameters:
+            openapiUrl: '/documentation/api/openapi.json'
+            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+            nonce: 'abc123'

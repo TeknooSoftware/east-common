@@ -352,6 +352,29 @@ _east_common_openapi_document:
             bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }
 ```
 
+Import `openapi_ui_routing.yaml` to show the document with Swagger UI. East Common ships no file of Swagger UI and
+uses no CDN: copy `swagger-ui.css` and `swagger-ui-bundle.js` from the folder `dist/` of a fixed release of
+[Swagger UI](https://github.com/swagger-api/swagger-ui/releases), with its license, into the public folder of the
+application. The default `viewParameters` gives their URLs and the URL of the document to the page of the bundle.
+
+```yaml
+#In routes/common.yaml
+_east_common_openapi_ui:
+    resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
+    prefix: '/documentation/api'
+    trailing_slash_on_root: false
+    defaults:
+        errorTemplate: '@@App/Error/<error>.html.twig'
+        viewParameters:
+            openapiUrl: '/documentation/api/openapi.json'
+            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+```
+
+`viewParameters` replaces the view parameters of the request. To show Swagger UI in the layout of the application,
+give instead your own `template`, which includes `@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig` with the
+variables `openapiUrl`, `swaggerUiCss`, `swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces.
+
 Authenticate API clients with API keys and JWT tokens
 -----------------------------------------------------
 

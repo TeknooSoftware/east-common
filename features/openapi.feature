@@ -786,3 +786,25 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
         }
       }
       """
+
+  Scenario: Get the page of Swagger UI, reading the OpenAPI document
+    When the API client sends a "GET" request to "https://foo.com/documentation/api"
+    Then the API response status code is 200
+    And the response body contains:
+      """
+      <link rel="stylesheet" href="/libs/swagger-ui/swagger-ui.css">
+      <div id="swagger-ui"></div>
+      <script src="/libs/swagger-ui/swagger-ui-bundle.js"></script>
+      <script>
+          window.ui = SwaggerUIBundle({
+              url: '\/documentation\/api\/openapi.json',
+      """
+
+  Scenario: Get the page of Swagger UI, with a nonce on its scripts
+    When the API client sends a "GET" request to "https://foo.com/documentation/api-with-nonce"
+    Then the API response status code is 200
+    And the response body contains:
+      """
+      <script src="/libs/swagger-ui/swagger-ui-bundle.js" nonce="abc123"></script>
+      <script nonce="abc123">
+      """

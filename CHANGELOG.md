@@ -6,6 +6,8 @@
 - OpenAPI 3.1 document of the JSON API, built from the routes with `api` and their defaults, completed by the route
   option `openapi`: import `openapi_document_routing.yaml`. The JWT routes of the bundle describe their body and answer.
 - The bodies of the routes with a form are described from the fields of the form, built as in the API.
+- Page of Swagger UI: import `openapi_ui_routing.yaml`, or include in a page
+  `@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig`. The application serves the files of Swagger UI.
 
 ## [4.10.6] - 2026-12-01
 ### Stable Release

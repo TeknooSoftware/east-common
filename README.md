@@ -324,8 +324,9 @@ use them:
 * `itemsPerPage`: a list, with the query parameters `page`, `order` and `direction`, and the collection envelope;
 * `formClass`: a body for `POST`, `PUT` and `PATCH`, and a `400` with the errors of the form. The body is described
   from the fields of the form, built as in the API with the `formOptions` of the route, completed by the key
-  `formOptions` of the route option `openapi`. No field is required: a missing field keeps its value. A form that
-  needs the values of a request to be built is not described;
+  `formOptions` of the route option `openapi`. No field is required: a missing field keeps its value. Only static
+  choices are listed, never the choices of a `choice_loader`. A form that needs the values of a request to be built is
+  not described;
 * `formClass`, `objectClass` and `route`: a creation, answered by a redirection `302`;
 * `route` without `template`: a redirection `302`;
 * the error envelope for the `4XX` and `5XX` responses.

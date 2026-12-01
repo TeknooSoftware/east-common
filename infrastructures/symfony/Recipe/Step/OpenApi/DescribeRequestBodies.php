@@ -59,7 +59,7 @@ use function is_string;
 /**
  * Step to describe with a JSON Schema the body of the routes of the API with a form, from the fields of the form built
  * as `FormHandling` builds it in the API. The body is sent without the name of the form, and a missing field keeps
- * its value: no field is required.
+ * its value: no field is required. Only static choices are listed, never the choices of a loader.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -158,8 +158,13 @@ class DescribeRequestBodies implements DescribeRequestBodiesInterface
         if (in_array(ChoiceType::class, $types, true)) {
             $schema = ['type' => 'string'];
 
+            //Only static choices are listed: a loader would read the choices from a storage, for any reader
             $choiceList = $config->getAttribute('choice_list');
-            if ($choiceList instanceof ChoiceListInterface && !empty($choiceList->getValues())) {
+            if (
+                null === $config->getOption('choice_loader')
+                && $choiceList instanceof ChoiceListInterface
+                && !empty($choiceList->getValues())
+            ) {
                 $schema['enum'] = array_values($choiceList->getValues());
             }
 

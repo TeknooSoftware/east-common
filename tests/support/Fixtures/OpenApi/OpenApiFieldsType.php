@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Teknoo\Tests\East\Common\Support\Fixtures\OpenApi;
 
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\ChoiceList\Loader\CallbackChoiceLoader;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
@@ -40,6 +41,15 @@ class OpenApiFieldsType extends AbstractType implements FormApiAwareInterface, F
         $builder->add('kind', ChoiceType::class, ['choices' => ['Kubernetes' => 'kubernetes', 'Compose' => 'compose']]);
         $builder->add('tags', ChoiceType::class, ['choices' => ['A' => 'a', 'B' => 'b'], 'multiple' => true]);
         $builder->add('environment', ChoiceType::class, ['choices' => []]);
+        $builder->add(
+            'user',
+            ChoiceType::class,
+            [
+                'choice_loader' => new CallbackChoiceLoader(
+                    static fn (): array => ['Secret' => 'secret-value'],
+                ),
+            ],
+        );
         $builder->add('day', DateType::class, ['widget' => 'single_text']);
         $builder->add('at', DateTimeType::class, ['widget' => 'single_text']);
         $builder->add('hour', TimeType::class, ['widget' => 'single_text']);

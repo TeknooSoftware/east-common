@@ -808,3 +808,4 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
       <script src="/libs/swagger-ui/swagger-ui-bundle.js" nonce="abc123"></script>
       <script nonce="abc123">
       """
+

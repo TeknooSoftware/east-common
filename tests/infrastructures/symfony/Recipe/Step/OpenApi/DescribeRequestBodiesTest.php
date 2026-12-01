@@ -101,6 +101,7 @@ class DescribeRequestBodiesTest extends TestCase
                                                 'items' => ['type' => 'string', 'enum' => ['a', 'b']],
                                             ],
                                             'environment' => ['type' => 'string'],
+                                            'user' => ['type' => 'string'],
                                             'day' => ['type' => 'string', 'format' => 'date'],
                                             'at' => ['type' => 'string', 'format' => 'date-time'],
                                             'hour' => ['type' => 'string', 'format' => 'time'],
@@ -124,6 +125,9 @@ class DescribeRequestBodiesTest extends TestCase
                             ],
                             $workPlan,
                         );
+
+                        //The choices of a loader are never in the document
+                        self::assertStringNotContainsString('secret-value', (string) json_encode($workPlan));
 
                         return true;
                     }

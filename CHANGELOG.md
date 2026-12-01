@@ -6,6 +6,9 @@
 - Passkeys (WebAuthn), as a new `AuthDataInterface`: `PasskeysAuth` and its `Passkey`. The port
   `PasskeyCeremonyInterface` runs the registration and the sign in. Its implementation needs `web-auth/webauthn-lib`
   and the optional file `infrastructures/webauthn/di.php`.
+- Sign in with a passkey: key `passkey` in a firewall (options of `form_login`), provider
+  `PasskeyAuthenticatedUserProvider`, route of the options in `passkeys_login_routing.yaml`. Its token is a
+  `PasskeyToken`: add it to the `security_tokens` of scheb to ask the 2FA after a passkey.
 
 ## [4.12.0] - 2026-12-02
 ### Stable Release

@@ -32,6 +32,10 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
 use Teknoo\East\Common\Contracts\User\BearerTokenFactoryInterface;
+use Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface;
+use Teknoo\East\Common\Contracts\Recipe\Plan\PasskeyRequestOptionsEndPointInterface;
+use Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint;
+use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyRequest;
 use Teknoo\East\Common\User\BearerTokenFactory;
 use Teknoo\East\Common\Contracts\DBSource\ManagerInterface as DbManagerInterface;
 use Teknoo\East\Common\Contracts\DBSource\Repository\MediaRepositoryInterface;
@@ -923,6 +927,37 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             RenderMediaEndPointInterface::class,
             $container->get(RenderMediaEndPointInterface::class)
+        );
+    }
+
+    public function testPreparePasskeyRequest(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(PasskeyCeremonyInterface::class, $this->createStub(PasskeyCeremonyInterface::class));
+
+        $this->assertInstanceOf(
+            PreparePasskeyRequest::class,
+            $container->get(PreparePasskeyRequest::class)
+        );
+    }
+
+    public function testPasskeyRequestOptionsEndPoint(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(OriginalRecipeInterface::class, $this->createStub(OriginalRecipeInterface::class));
+        $container->set(PreparePasskeyRequest::class, $this->createStub(PreparePasskeyRequest::class));
+        $container->set(Render::class, $this->createStub(Render::class));
+        $container->set(RenderError::class, $this->createStub(RenderError::class));
+        $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
+
+        $this->assertInstanceOf(
+            PasskeyRequestOptionsEndPoint::class,
+            $container->get(PasskeyRequestOptionsEndPoint::class)
+        );
+
+        $this->assertInstanceOf(
+            PasskeyRequestOptionsEndPointInterface::class,
+            $container->get(PasskeyRequestOptionsEndPointInterface::class)
         );
     }
 

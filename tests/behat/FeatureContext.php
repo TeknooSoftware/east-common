@@ -142,6 +142,7 @@ class FeatureContext implements Context
     use ApiTrait;
     use ApiKeysTrait;
     use BearerTokensTrait;
+    use PasskeysTrait;
 
     public ?Container $container = null;
 
@@ -193,7 +194,7 @@ class FeatureContext implements Context
 
         //Each scenario compiles its own container (containers of the API mode, with Twig and the Serializer, are
         //heavier), the memory is not released between scenarios
-        ini_set('memory_limit', '512M');
+        ini_set('memory_limit', '1G');
     }
 
     #[Given('I have DI initialized')]
@@ -223,6 +224,9 @@ class FeatureContext implements Context
     public function clean(): void
     {
         $this->user = null;
+        $this->authenticator = null;
+        $this->passkeyOptions = null;
+        $this->passkeyCredential = null;
         $this->cookies = [];
         $this->apiHeaders = [];
         $this->remembered = [];
@@ -513,6 +517,19 @@ class FeatureContext implements Context
 
             private ?Throwable $failure = null;
 
+            /**
+             * Other criteria to find an object, kept with the criteria of `setObject()`
+             * @var array<int, array{0: array<string, mixed>, 1: object}>
+             */
+            private array $otherObjects = [];
+
+            public function addObject(array $criteria, object $object): self
+            {
+                $this->otherObjects[] = [$criteria, $object];
+
+                return $this;
+            }
+
             public function failWith(?Throwable $failure): self
             {
                 $this->failure = $failure;
@@ -569,6 +586,12 @@ class FeatureContext implements Context
 
                 if ($this->criteria == $criteria) {
                     return $this->object;
+                }
+
+                foreach ($this->otherObjects as [$otherCriteria, $otherObject]) {
+                    if ($otherCriteria == $criteria) {
+                        return $otherObject;
+                    }
                 }
 
                 return null;
@@ -1074,6 +1097,10 @@ class FeatureContext implements Context
 
                 if (in_array($name, $apiTemplate)) {
                     return json_encode(['success' => true]);
+                }
+
+                if (isset($parameters['passkeyOptions']) && is_string($parameters['passkeyOptions'])) {
+                    return $parameters['passkeyOptions'];
                 }
 
                 if (isset($parameters['totpAuth']) && ($totpAuth = $parameters['totpAuth']) instanceof TOTPAuth) {

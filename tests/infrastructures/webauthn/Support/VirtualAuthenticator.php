@@ -146,6 +146,11 @@ class VirtualAuthenticator
         return Base64UrlSafe::encodeUnpadded($this->credentialId);
     }
 
+    public function getPublicKey(): string
+    {
+        return Base64UrlSafe::encodeUnpadded($this->cosePublicKey());
+    }
+
     public function getUserHandle(): string
     {
         return Base64UrlSafe::encodeUnpadded($this->userHandle);

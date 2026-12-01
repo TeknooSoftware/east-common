@@ -22,6 +22,14 @@ user_common_check:
     path: '/user/check'
     methods: ['POST']
 
+user_passkey_check:
+    path: '/user/passkey/check'
+    methods: ['POST']
+
+passkeys_login:
+    resource: '@TeknooEastCommonBundle/config/passkeys_login_routing.yaml'
+    prefix: '/user'
+
 user_common_autologin:
     path: '/user/auto-login'
     schemes: [https]

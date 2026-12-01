@@ -20,12 +20,11 @@ _teknoo_common_tests_openapi_ui:
     trailing_slash_on_root: false
     defaults:
         errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
-        viewParameters:
-            openapiUrl: '/documentation/api/openapi.json'
-            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
-            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+        openApiUrl: '/documentation/api/openapi.json'
+        swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+        swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
 
-# Page of Swagger UI, with a nonce for a Content-Security-Policy
+# Page of Swagger UI in a template of the application, with a nonce for a Content-Security-Policy
 _teknoo_common_tests_openapi_ui_with_nonce:
     resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
     prefix: '/documentation/api-with-nonce'
@@ -33,8 +32,4 @@ _teknoo_common_tests_openapi_ui_with_nonce:
     trailing_slash_on_root: false
     defaults:
         errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
-        viewParameters:
-            openapiUrl: '/documentation/api/openapi.json'
-            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
-            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
-            nonce: 'abc123'
+        template: '@@EastCommonTests/OpenApi/page-with-nonce.html.twig'

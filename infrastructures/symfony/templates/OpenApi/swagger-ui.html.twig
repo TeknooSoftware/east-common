@@ -8,6 +8,11 @@
         {% block head %}{% endblock %}
     </head>
     <body>
-        {% include '@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig' %}
+        {# The URLs are defaults of the route: the query and the body of the request cannot change them #}
+        {% include '@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig' with {
+            openApiUrl: app.request.attributes.get('openApiUrl'),
+            swaggerUiCss: app.request.attributes.get('swaggerUiCss'),
+            swaggerUiJs: app.request.attributes.get('swaggerUiJs'),
+        } only %}
     </body>
 </html>

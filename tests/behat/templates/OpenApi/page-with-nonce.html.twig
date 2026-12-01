@@ -1,0 +1,12 @@
+{# @EastCommonTests/OpenApi/page-with-nonce.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+    <body>
+        {% include '@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig' with {
+            openApiUrl: '/documentation/api/openapi.json',
+            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css',
+            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js',
+            nonce: 'abc123',
+        } only %}
+    </body>
+</html>

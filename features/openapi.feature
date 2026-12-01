@@ -809,3 +809,19 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
       <script nonce="abc123">
       """
 
+
+  Scenario: The query of the request cannot change the OpenAPI document
+    When the API client sends a "GET" request to "https://foo.com/documentation/api/openapi.json?objectViewKey=openApiDocument&objectInstance[x]=1&viewParameters[openApiDocument][x]=1"
+    Then the API response status code is 200
+    And the API response contains:
+      """
+      {"openapi": "3.1.0", "info": {"title": "East Common tests"}}
+      """
+
+  Scenario: The query of the request cannot change the scripts of the page of Swagger UI
+    When the API client sends a "GET" request to "https://foo.com/documentation/api?objectViewKey=swaggerUiJs&objectInstance=https://example.org/x.js&viewParameters[swaggerUiJs]=https://example.org/x.js&swaggerUiJs=https://example.org/x.js"
+    Then the API response status code is 200
+    And the response body contains:
+      """
+      <script src="/libs/swagger-ui/swagger-ui-bundle.js"></script>
+      """

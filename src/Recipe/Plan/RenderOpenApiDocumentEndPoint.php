@@ -33,10 +33,12 @@ use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
 use Teknoo\East\Common\Recipe\Step\Render;
 use Teknoo\East\Common\Recipe\Step\RenderError;
+use Teknoo\East\Common\View\ParametersBag;
 use Teknoo\Recipe\Bowl\Bowl;
 use Teknoo\Recipe\Ingredient\Ingredient;
 use Teknoo\Recipe\Plan\EditablePlanTrait;
 use Teknoo\Recipe\RecipeInterface;
+use Teknoo\Recipe\Value;
 
 /**
  * HTTP EndPoint Recipe to render the OpenAPI document of the JSON API of the application, built from its routes.
@@ -78,7 +80,17 @@ class RenderOpenApiDocumentEndPoint implements RenderOpenApiDocumentEndPointInte
         $recipe = $recipe->cook($this->listApiRoutes, ListApiRoutesInterface::class, [], 10);
         $recipe = $recipe->cook($this->describeRequestBodies, DescribeRequestBodiesInterface::class, [], 20);
         $recipe = $recipe->cook($this->buildOpenApiDocument, BuildOpenApiDocument::class, [], 40);
-        $recipe = $recipe->cook($this->render, Render::class, [], 50);
+        //Only the document is rendered: the query and the body of the request cannot give a view parameter
+        $recipe = $recipe->cook(
+            $this->render,
+            Render::class,
+            [
+                'objectViewKey' => new Value(null),
+                'objectInstance' => new Value(null),
+                'viewParameters' => ParametersBag::class,
+            ],
+            50,
+        );
 
         $recipe = $recipe->onError(new Bowl($this->renderError, []));
 

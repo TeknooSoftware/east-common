@@ -356,7 +356,8 @@ _east_common_openapi_document:
 Import `openapi_ui_routing.yaml` to show the document with Swagger UI. East Common ships no file of Swagger UI and
 uses no CDN: copy `swagger-ui.css` and `swagger-ui-bundle.js` from the folder `dist/` of a fixed release of
 [Swagger UI](https://github.com/swagger-api/swagger-ui/releases), with its license, into the public folder of the
-application. The default `viewParameters` gives their URLs and the URL of the document to the page of the bundle.
+application. The defaults `openApiUrl`, `swaggerUiCss` and `swaggerUiJs` give their URLs and the URL of the document
+to the page of the bundle. The page reads them in the defaults of the route: the query of a request cannot change them.
 
 ```yaml
 #In routes/common.yaml
@@ -366,15 +367,15 @@ _east_common_openapi_ui:
     trailing_slash_on_root: false
     defaults:
         errorTemplate: '@@App/Error/<error>.html.twig'
-        viewParameters:
-            openapiUrl: '/documentation/api/openapi.json'
-            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
-            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+        openApiUrl: '/documentation/api/openapi.json'
+        swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+        swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
 ```
 
-`viewParameters` replaces the view parameters of the request. To show Swagger UI in the layout of the application,
-give instead your own `template`, which includes `@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig` with the
-variables `openapiUrl`, `swaggerUiCss`, `swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces.
+To show Swagger UI in the layout of the application, give instead your own `template`, which includes
+`@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig` with `only` and the variables `openApiUrl`, `swaggerUiCss`,
+`swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces. Give these variables values that the request
+cannot change: never view parameters filled from the query or the body.
 
 Authenticate API clients with API keys and JWT tokens
 -----------------------------------------------------

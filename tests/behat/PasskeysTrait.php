@@ -225,6 +225,90 @@ trait PasskeysTrait
         Assert::assertNotNull($passkey->getLastUsedAt());
     }
 
+    #[When('the browser registers the passkey :name from the page')]
+    public function theBrowserRegistersThePasskeyFromThePage(string $name): void
+    {
+        $page = json_decode((string) $this->response->getBody(), true);
+        Assert::assertIsArray($page);
+        Assert::assertIsString($page['data']['creationOptions'] ?? null);
+
+        $this->runSymfony(
+            SfRequest::create(
+                uri: 'https://foo.com/user/common/passkeys',
+                method: 'POST',
+                parameters: [
+                    'passkey' => [
+                        'name' => $name,
+                        'credential' => $this->getVirtualAuthenticator()->create($page['data']['creationOptions']),
+                    ],
+                ],
+                cookies: $this->cookies,
+            )
+        );
+    }
+
+    #[When('the browser registers the passkey :name without the answer of the authenticator')]
+    public function theBrowserRegistersThePasskeyWithoutTheAnswerOfTheAuthenticator(string $name): void
+    {
+        $this->runSymfony(
+            SfRequest::create(
+                uri: 'https://foo.com/user/common/passkeys',
+                method: 'POST',
+                parameters: ['passkey' => ['name' => $name, 'credential' => '']],
+                cookies: $this->cookies,
+            )
+        );
+    }
+
+    private function deletePasskey(array $parameters): void
+    {
+        $this->runSymfony(
+            SfRequest::create(
+                uri: 'https://foo.com/user/common/passkeys/delete/'
+                    . $this->getVirtualAuthenticator()->getCredentialId(),
+                method: 'POST',
+                parameters: $parameters,
+                cookies: $this->cookies,
+            )
+        );
+    }
+
+    #[When('the user deletes its passkey with the CSRF token :tokenId')]
+    public function theUserDeletesItsPasskeyWithTheCsrfToken(string $tokenId): void
+    {
+        $this->deletePasskey(['_token' => $this->getCsrfTokenOfTheSession($tokenId)]);
+    }
+
+    #[When('the user deletes its passkey without CSRF token')]
+    public function theUserDeletesItsPasskeyWithoutCsrfToken(): void
+    {
+        $this->deletePasskey([]);
+    }
+
+    #[Then('the user has the passkey :name of the authenticator')]
+    public function theUserHasThePasskeyOfTheAuthenticator(string $name): void
+    {
+        Assert::assertInstanceOf(User::class, $this->user);
+        $passkeysAuth = $this->user->getOneAuthData(PasskeysAuth::class);
+        Assert::assertInstanceOf(PasskeysAuth::class, $passkeysAuth);
+
+        $passkey = $passkeysAuth->getPasskey($this->getVirtualAuthenticator()->getCredentialId());
+        Assert::assertInstanceOf(Passkey::class, $passkey);
+        Assert::assertSame($name, $passkey->getName());
+        Assert::assertSame($this->getVirtualAuthenticator()->getUserHandle(), $passkeysAuth->getUserHandle());
+    }
+
+    #[Then('the user has no passkey')]
+    public function theUserHasNoPasskey(): void
+    {
+        Assert::assertInstanceOf(User::class, $this->user);
+        $passkeysAuth = $this->user->getOneAuthData(PasskeysAuth::class);
+
+        if ($passkeysAuth instanceof PasskeysAuth) {
+            Assert::assertSame([], [...$passkeysAuth->getPasskeys()]);
+        }
+    }
+
     #[Given('the counter of the authenticator is :counter')]
     public function theCounterOfTheAuthenticatorIs(int $counter): void
     {

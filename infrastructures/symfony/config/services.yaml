@@ -64,6 +64,8 @@ parameters:
     teknoo.east.common.endpoint.minifier.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.openapi.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
     teknoo.east.common.endpoint.passkeys.login_options.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
+    teknoo.east.common.endpoint.passkeys.manage.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
+    teknoo.east.common.endpoint.passkeys.delete.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.static.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
     teknoo.east.common.endpoint.user_recovery.prepare.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
 
@@ -283,6 +285,32 @@ services:
         public: true
         arguments:
             - '@teknoo.east.common.endpoint.passkeys.login_options.bowl'
+            - '@service_container'
+
+    teknoo.east.common.endpoint.passkeys.manage.bowl:
+        class: '%teknoo.east.common.endpoint.passkeys.manage.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface'
+            - 0
+
+    teknoo.east.common.endpoint.passkeys.manage:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.passkeys.manage.bowl'
+            - '@service_container'
+
+    teknoo.east.common.endpoint.passkeys.delete.bowl:
+        class: '%teknoo.east.common.endpoint.passkeys.delete.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface'
+            - 0
+
+    teknoo.east.common.endpoint.passkeys.delete:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.passkeys.delete.bowl'
             - '@service_container'
 
     Teknoo\East\Common\Contracts\User\PasskeyOptionsStorageInterface:

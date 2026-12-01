@@ -36,6 +36,13 @@ use Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\PasskeyRequestOptionsEndPointInterface;
 use Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint;
 use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyRequest;
+use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyCreation;
+use Teknoo\East\Common\Recipe\Step\User\RegisterPasskey;
+use Teknoo\East\Common\Recipe\Step\User\RemovePasskey;
+use Teknoo\East\Common\Recipe\Plan\ManagePasskeysEndPoint;
+use Teknoo\East\Common\Recipe\Plan\DeletePasskeyEndPoint;
+use Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface;
+use Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface;
 use Teknoo\East\Common\User\BearerTokenFactory;
 use Teknoo\East\Common\Contracts\DBSource\ManagerInterface as DbManagerInterface;
 use Teknoo\East\Common\Contracts\DBSource\Repository\MediaRepositoryInterface;
@@ -938,6 +945,57 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             PreparePasskeyRequest::class,
             $container->get(PreparePasskeyRequest::class)
+        );
+    }
+
+    public function testPasskeySteps(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(PasskeyCeremonyInterface::class, $this->createStub(PasskeyCeremonyInterface::class));
+
+        $this->assertInstanceOf(PreparePasskeyCreation::class, $container->get(PreparePasskeyCreation::class));
+        $this->assertInstanceOf(RegisterPasskey::class, $container->get(RegisterPasskey::class));
+        $this->assertInstanceOf(RemovePasskey::class, $container->get(RemovePasskey::class));
+    }
+
+    public function testManagePasskeysEndPoint(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(OriginalRecipeInterface::class, $this->createStub(OriginalRecipeInterface::class));
+        $container->set(CreateObject::class, $this->createStub(CreateObject::class));
+        $container->set(LoadCurrentUserInterface::class, $this->createStub(LoadCurrentUserInterface::class));
+        $container->set(FormHandlingInterface::class, $this->createStub(FormHandlingInterface::class));
+        $container->set(FormProcessingInterface::class, $this->createStub(FormProcessingInterface::class));
+        $container->set(RegisterPasskey::class, $this->createStub(RegisterPasskey::class));
+        $container->set(SaveObject::class, $this->createStub(SaveObject::class));
+        $container->set(PreparePasskeyCreation::class, $this->createStub(PreparePasskeyCreation::class));
+        $container->set(RenderFormInterface::class, $this->createStub(RenderFormInterface::class));
+        $container->set(RenderError::class, $this->createStub(RenderError::class));
+        $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
+
+        $this->assertInstanceOf(ManagePasskeysEndPoint::class, $container->get(ManagePasskeysEndPoint::class));
+        $this->assertInstanceOf(
+            ManagePasskeysEndPointInterface::class,
+            $container->get(ManagePasskeysEndPointInterface::class)
+        );
+    }
+
+    public function testDeletePasskeyEndPoint(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(OriginalRecipeInterface::class, $this->createStub(OriginalRecipeInterface::class));
+        $container->set(LoadCurrentUserInterface::class, $this->createStub(LoadCurrentUserInterface::class));
+        $container->set(RemovePasskey::class, $this->createStub(RemovePasskey::class));
+        $container->set(SaveObject::class, $this->createStub(SaveObject::class));
+        $container->set(RedirectClientInterface::class, $this->createStub(RedirectClientInterface::class));
+        $container->set(RenderError::class, $this->createStub(RenderError::class));
+        $container->set(CheckCsrfTokenInterface::class, $this->createStub(CheckCsrfTokenInterface::class));
+        $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
+
+        $this->assertInstanceOf(DeletePasskeyEndPoint::class, $container->get(DeletePasskeyEndPoint::class));
+        $this->assertInstanceOf(
+            DeletePasskeyEndPointInterface::class,
+            $container->get(DeletePasskeyEndPointInterface::class)
         );
     }
 

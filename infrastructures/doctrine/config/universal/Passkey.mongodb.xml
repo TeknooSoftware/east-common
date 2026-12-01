@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--infrastructures/doctrine/config/universal/Passkey.mongodb.xml-->
+<doctrine-mongo-mapping xmlns="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xsi:schemaLocation="http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping
+                                            http://doctrine-project.org/schemas/odm/doctrine-mongo-mapping.xsd">
+
+    <embedded-document name="Teknoo\East\Common\Object\Passkey">
+        <field field-name="name" name="name" type="string" nullable="false"/>
+        <field field-name="credentialId" name="credential_id" type="string" nullable="false"/>
+        <field field-name="publicKey" name="public_key" type="string" nullable="false"/>
+        <field field-name="counter" name="counter" type="int" nullable="false"/>
+        <field field-name="transports" name="transports" type="collection" nullable="false"/>
+        <field field-name="aaguid" name="aaguid" type="string" nullable="false"/>
+        <field field-name="attestationType" name="attestation_type" type="string" nullable="false"/>
+        <field field-name="backupEligible" name="backup_eligible" type="bool" nullable="false"/>
+        <field field-name="backupStatus" name="backup_status" type="bool" nullable="false"/>
+        <field field-name="uvInitialized" name="uv_initialized" type="bool" nullable="false"/>
+        <field field-name="createdAt" name="created_at" type="date" nullable="false"/>
+        <field field-name="lastUsedAt" name="last_used_at" type="date" nullable="true"/>
+    </embedded-document>
+</doctrine-mongo-mapping>

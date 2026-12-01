@@ -1,5 +1,12 @@
 # Teknoo Software - Common - Change Log
 
+## [4.13.0] - Release pending
+### Stable Release
+#### Evolutions
+- Passkeys (WebAuthn), as a new `AuthDataInterface`: `PasskeysAuth` and its `Passkey`. The port
+  `PasskeyCeremonyInterface` runs the registration and the sign in. Its implementation needs `web-auth/webauthn-lib`
+  and the optional file `infrastructures/webauthn/di.php`.
+
 ## [4.12.0] - 2026-12-02
 ### Stable Release
 #### Evolutions

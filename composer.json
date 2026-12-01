@@ -43,11 +43,13 @@
             "Teknoo\\East\\Common\\Doctrine\\": "infrastructures/doctrine",
             "Teknoo\\East\\Common\\Flysystem\\": "infrastructures/flysystem",
             "Teknoo\\East\\Common\\Minify\\": "infrastructures/minify",
+            "Teknoo\\East\\Common\\WebAuthn\\": "infrastructures/webauthn",
             "Teknoo\\Tests\\East\\Common\\": "tests/universal",
             "Teknoo\\Tests\\East\\CommonBundle\\": "tests/infrastructures/symfony",
             "Teknoo\\Tests\\East\\Common\\Doctrine\\": "tests/infrastructures/doctrine",
             "Teknoo\\Tests\\East\\Common\\Flysystem\\": "tests/infrastructures/flysystem",
-            "Teknoo\\Tests\\East\\Common\\Minify\\": "tests/infrastructures/minify"
+            "Teknoo\\Tests\\East\\Common\\Minify\\": "tests/infrastructures/minify",
+            "Teknoo\\Tests\\East\\Common\\WebAuthn\\": "tests/infrastructures/webauthn"
         }
     },
     "autoload-dev": {
@@ -133,14 +135,19 @@
         "symfony/ux-twig-component": "^2.32||^3",
         "twig/twig": "^3.23",
         "twig/cssinliner-extra": "^3.23",
-        "twig/inky-extra": "^3.23"
+        "twig/inky-extra": "^3.23",
+        "web-auth/webauthn-lib": "^5.3.17"
     },
     "suggest": {
         "symfony/uid": "Required when using the Doctrine ODM User mapping shipped by this library (UUID v7 id generation).",
         "symfony/serializer": "Required to use the Twig filters to render JSON API responses (`east_api_*`).",
         "symfony/twig-bundle": "Required to use the Twig filters and the templates shipped for JSON API responses.",
         "symfony/type-info": "Required to describe in the OpenAPI document the `data` of the answers, with the class of the loader.",
-        "lexik/jwt-authentication-bundle": "Required to create JWT tokens from API keys or from the web form (steps and endpoints `jwt.*`)."
+        "lexik/jwt-authentication-bundle": "Required to create JWT tokens from API keys or from the web form (steps and endpoints `jwt.*`).",
+        "web-auth/webauthn-lib": "Required to register passkeys and to sign in with them (`infrastructures/webauthn/di.php`)."
+    },
+    "conflict": {
+        "webmozart/assert": "<1.11"
     },
     "archive": {
         "exclude": ["features", "tests", "vendor", ".idea"]

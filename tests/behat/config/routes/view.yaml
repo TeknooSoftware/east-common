@@ -1,0 +1,17 @@
+# Static pages of the tests: the query of a request cannot give the view rendered by `Render`
+_teknoo_common_tests_view_page:
+    path: '/view/page'
+    methods: ['GET']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.static'
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        template: '@@EastCommonTests/View/page.html.twig'
+
+_teknoo_common_tests_view_page_with_key:
+    path: '/view/page-with-key'
+    methods: ['GET']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.static'
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        template: '@@EastCommonTests/View/page.html.twig'
+        objectViewKey: 'title'

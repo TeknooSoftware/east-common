@@ -1021,6 +1021,25 @@ class ContainerTest extends TestCase
         );
     }
 
+    public function testProtectedParameters(): void
+    {
+        $container = $this->buildContainer();
+
+        $this->assertEquals(
+            [
+                'formOptions',
+                'errorCode',
+                'errorMessage',
+                'workPlanKey',
+                'constructorArguments',
+                'objectViewKey',
+                'objectInstance',
+                'viewParameters',
+            ],
+            $container->get('teknoo.east.processor.protected_parameters'),
+        );
+    }
+
     public function testGetDefaultErrorTemplate(): void
     {
         $container = $this->buildContainer();

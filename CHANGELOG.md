@@ -1,5 +1,12 @@
 # Teknoo Software - Common - Change Log
 
+## [4.10.6] - Release pending
+### Stable Release
+#### Security
+- The query and the body of a request cannot give `objectViewKey`, `objectInstance` and `viewParameters` to `Render`
+  anymore: they are added to `teknoo.east.processor.protected_parameters`. Requires East Foundation 9.5.3. An
+  application that defines again this list must add them.
+
 ## [4.10.5] - Release pending
 ### Stable Release
 #### Fixes

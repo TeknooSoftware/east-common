@@ -92,7 +92,7 @@ class VirtualAuthenticator
         ]);
 
         if (!$key instanceof OpenSSLAsymmetricKey) {
-            throw new RuntimeException('Unable to create the key pair of the virtual authenticator');
+            throw new RuntimeException('Unable to create the key pair of the virtual authenticator', 500);
         }
 
         $this->privateKey = $key;
@@ -163,7 +163,7 @@ class VirtualAuthenticator
     {
         $decoded = json_decode($options, true, 512, JSON_THROW_ON_ERROR);
         if (!is_array($decoded)) {
-            throw new RuntimeException('Invalid options');
+            throw new RuntimeException('Invalid options', 500);
         }
 
         /** @var array<string, mixed> $decoded */
@@ -188,7 +188,7 @@ class VirtualAuthenticator
     {
         $details = openssl_pkey_get_details($this->privateKey);
         if (!is_array($details) || !isset($details['ec']['x'], $details['ec']['y'])) {
-            throw new RuntimeException('Unable to read the public key of the virtual authenticator');
+            throw new RuntimeException('Unable to read the public key of the virtual authenticator', 500);
         }
 
         /** @var array{ec: array{x: string, y: string}} $details */
@@ -229,12 +229,12 @@ class VirtualAuthenticator
         $rp = $decoded['rp'] ?? [];
         $user = $decoded['user'] ?? [];
         if (!is_string($challenge) || !is_array($rp) || !is_array($user) || !is_string($user['id'] ?? null)) {
-            throw new RuntimeException('Invalid options of registration');
+            throw new RuntimeException('Invalid options of registration', 500);
         }
 
         $rpId = $this->relyingPartyId ?? $rp['id'] ?? '';
         if (!is_string($rpId)) {
-            throw new RuntimeException('Invalid relying party');
+            throw new RuntimeException('Invalid relying party', 500);
         }
 
         $this->userHandle = Base64UrlSafe::decodeNoPadding($user['id']);
@@ -277,7 +277,7 @@ class VirtualAuthenticator
         $challenge = $decoded['challenge'] ?? '';
         $rpId = $this->relyingPartyId ?? $decoded['rpId'] ?? '';
         if (!is_string($challenge) || !is_string($rpId)) {
-            throw new RuntimeException('Invalid options of sign in');
+            throw new RuntimeException('Invalid options of sign in', 500);
         }
 
         $clientData = $this->clientData('webauthn.get', $challenge);

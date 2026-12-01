@@ -47,7 +47,7 @@ class PreparePasskeyRequestTest extends TestCase
         $ceremony->expects($this->once())
             ->method('prepareRequest')
             ->willReturnCallback(
-                function (PromiseInterface $promise) use ($ceremony): PasskeyCeremonyInterface {
+                static function (PromiseInterface $promise) use ($ceremony): PasskeyCeremonyInterface {
                     $promise->success('{"challenge":"foo"}');
 
                     return $ceremony;
@@ -74,7 +74,7 @@ class PreparePasskeyRequestTest extends TestCase
         $ceremony->expects($this->once())
             ->method('prepareRequest')
             ->willReturnCallback(
-                function (PromiseInterface $promise) use ($ceremony, $error): PasskeyCeremonyInterface {
+                static function (PromiseInterface $promise) use ($ceremony, $error): PasskeyCeremonyInterface {
                     $promise->fail($error);
 
                     return $ceremony;

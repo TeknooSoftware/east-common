@@ -59,7 +59,8 @@ return [
         if (!is_string($relyingPartyId) || !is_string($relyingPartyName) || !is_iterable($configuredOrigins)) {
             throw new DomainException(
                 'teknoo.east.common.passkeys.rp_id and teknoo.east.common.passkeys.rp_name must be strings, '
-                . 'teknoo.east.common.passkeys.allowed_origins must be a list'
+                . 'teknoo.east.common.passkeys.allowed_origins must be a list',
+                500,
             );
         }
 

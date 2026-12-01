@@ -29,8 +29,8 @@ use DateTimeInterface;
 use Teknoo\East\Common\Contracts\User\AuthDataInterface;
 
 /**
- * Passkey of a user, kept in a `PasskeysAuth`. Its binary values are encoded in base64url.
- * The values of the credential do not change after the registration. A sign in updates the counter and the dates.
+ * Passkey of a user, kept in a `PasskeysAuth`, with its binary values in base64url. Its credential does not change
+ * after the registration. A sign in updates its counter and its dates.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)

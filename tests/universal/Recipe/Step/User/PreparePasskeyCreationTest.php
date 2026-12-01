@@ -77,7 +77,7 @@ class PreparePasskeyCreationTest extends TestCase
         $ceremony->expects($this->once())
             ->method('prepareCreation')
             ->willReturnCallback(
-                function (User $user, PromiseInterface $promise) use ($ceremony, $error): PasskeyCeremonyInterface {
+                static function (User $user, PromiseInterface $promise) use ($ceremony, $error): PasskeyCeremonyInterface {
                     $promise->fail($error);
 
                     return $ceremony;

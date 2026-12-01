@@ -51,7 +51,7 @@ class RegisterPasskeyTest extends TestCase
             ->method('register')
             ->with($user, 'My phone', '{"id":"foo"}')
             ->willReturnCallback(
-                function (
+                static function (
                     User $user,
                     string $name,
                     string $credential,
@@ -80,7 +80,7 @@ class RegisterPasskeyTest extends TestCase
         $ceremony->expects($this->once())
             ->method('register')
             ->willReturnCallback(
-                function (
+                static function (
                     User $user,
                     string $name,
                     string $credential,

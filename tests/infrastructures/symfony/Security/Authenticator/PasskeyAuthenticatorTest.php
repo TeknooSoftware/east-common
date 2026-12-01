@@ -72,7 +72,7 @@ class PasskeyAuthenticatorTest extends TestCase
             ->method('check')
             ->with('{"id":"foo"}')
             ->willReturnCallback(
-                function (string $credential, PromiseInterface $promise) use ($ceremony, $result) {
+                static function (string $credential, PromiseInterface $promise) use ($ceremony, $result) {
                     if ($result instanceof Throwable) {
                         $promise->fail($result);
                     } else {

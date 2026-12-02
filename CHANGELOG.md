@@ -1,6 +1,6 @@
 # Teknoo Software - Common - Change Log
 
-## [4.13.0] - Release pending
+## [4.13.0] - 2026-12-03
 ### Stable Release
 #### Evolutions
 - Passkeys (WebAuthn), as a new `AuthDataInterface`: `PasskeysAuth` and its `Passkey`. The port

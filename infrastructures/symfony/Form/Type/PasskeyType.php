@@ -72,6 +72,9 @@ class PasskeyType extends AbstractType
                 'constraints' => [
                     new NotBlank(message: 'teknoo.east.common.passkeys.error.missing'),
                 ],
+                //A form gives null for an empty hidden field
+                'setter' => static fn (PasskeyRegistration $registration, ?string $value): string
+                    => $registration->credential = $value ?? '',
             ],
         );
     }

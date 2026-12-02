@@ -53,20 +53,4 @@ class PasskeyRegistrationTest extends TestCase
         $this->assertSame('', $registration->name);
         $this->assertSame('', $registration->credential);
     }
-
-    public function testSetCredential(): void
-    {
-        $registration = new PasskeyRegistration();
-
-        $this->assertSame($registration, $registration->setCredential('{"id":"foo"}'));
-        $this->assertSame('{"id":"foo"}', $registration->credential);
-    }
-
-    public function testSetCredentialWithNull(): void
-    {
-        $registration = new PasskeyRegistration('My phone', '{"id":"foo"}');
-
-        $this->assertSame($registration, $registration->setCredential(null));
-        $this->assertSame('', $registration->credential);
-    }
 }

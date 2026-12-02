@@ -12,3 +12,40 @@ _teknoo_common_api_jwt_login:
         errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
         objectClass: 'Teknoo\East\Common\Object\DTO\JWTConfiguration'
         tokenTemplate: '@@TeknooEastCommon/api/Jwt/token.json.twig'
+    # The body follows the configuration of `json_login` given in the README (`username_path`, `password_path`)
+    options:
+        openapi:
+            summary: 'Log in with an API key and get a JWT token'
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: 'object'
+                            required: ['username', 'token']
+                            properties:
+                                username:
+                                    type: 'string'
+                                    description: 'The name of the API key and the email of the user: `<key name>:<email>`'
+                                token:
+                                    type: 'string'
+                                    description: 'The secret of the API key'
+            responses:
+                '200':
+                    description: 'The JWT token'
+                    content:
+                        application/json:
+                            schema:
+                                type: 'object'
+                                required: ['meta', 'data']
+                                properties:
+                                    meta:
+                                        type: 'object'
+                                        properties:
+                                            error: { const: false }
+                                    data:
+                                        type: 'object'
+                                        required: ['token']
+                                        properties:
+                                            token: { type: 'string' }

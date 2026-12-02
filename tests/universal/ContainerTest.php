@@ -48,6 +48,7 @@ use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierCommandInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\PrepareRecoveryAccessEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderMediaEndPointInterface;
+use Teknoo\East\Common\Contracts\Recipe\Plan\RenderOpenApiDocumentEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderStaticContentEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormHandlingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormProcessingInterface;
@@ -55,6 +56,8 @@ use Teknoo\East\Common\Contracts\Recipe\Step\GetStreamFromMediaInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ListObjectsAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ObjectAccessControlInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\SearchFormLoaderInterface;
@@ -77,6 +80,7 @@ use Teknoo\East\Common\Recipe\Plan\MinifierCommand;
 use Teknoo\East\Common\Recipe\Plan\MinifierEndPoint;
 use Teknoo\East\Common\Recipe\Plan\PrepareRecoveryAccessEndPoint;
 use Teknoo\East\Common\Recipe\Plan\RenderMediaEndPoint;
+use Teknoo\East\Common\Recipe\Plan\RenderOpenApiDocumentEndPoint;
 use Teknoo\East\Common\Recipe\Plan\RenderStaticContentEndPoint;
 use Teknoo\East\Common\Recipe\Step\CreateObject;
 use Teknoo\East\Common\Recipe\Step\DeleteObject;
@@ -94,6 +98,7 @@ use Teknoo\East\Common\Recipe\Step\JumpIfNot;
 use Teknoo\East\Common\Recipe\Step\LoadListObjects;
 use Teknoo\East\Common\Recipe\Step\LoadMedia;
 use Teknoo\East\Common\Recipe\Step\LoadObject;
+use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
 use Teknoo\East\Common\Recipe\Step\Render;
 use Teknoo\East\Common\Recipe\Step\RenderError;
 use Teknoo\East\Common\Recipe\Step\RenderList;
@@ -799,6 +804,40 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             RenderStaticContentEndPointInterface::class,
             $container->get(RenderStaticContentEndPointInterface::class)
+        );
+    }
+
+    public function testBuildOpenApiDocument(): void
+    {
+        $container = $this->buildContainer();
+
+        $this->assertInstanceOf(
+            BuildOpenApiDocument::class,
+            $container->get(BuildOpenApiDocument::class)
+        );
+    }
+
+    public function testRenderOpenApiDocumentEndPoint(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(OriginalRecipeInterface::class, $this->createStub(OriginalRecipeInterface::class));
+        $container->set(ListApiRoutesInterface::class, $this->createStub(ListApiRoutesInterface::class));
+        $container->set(
+            DescribeRequestBodiesInterface::class,
+            $this->createStub(DescribeRequestBodiesInterface::class),
+        );
+        $container->set(Render::class, $this->createStub(Render::class));
+        $container->set(RenderError::class, $this->createStub(RenderError::class));
+        $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
+
+        $this->assertInstanceOf(
+            RenderOpenApiDocumentEndPoint::class,
+            $container->get(RenderOpenApiDocumentEndPoint::class)
+        );
+
+        $this->assertInstanceOf(
+            RenderOpenApiDocumentEndPointInterface::class,
+            $container->get(RenderOpenApiDocumentEndPointInterface::class)
         );
     }
 

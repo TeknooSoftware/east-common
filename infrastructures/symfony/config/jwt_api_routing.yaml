@@ -11,3 +11,24 @@ _teknoo_common_api_jwt_create:
         objectClass: 'Teknoo\East\Common\Object\DTO\JWTConfiguration'
         template: '@@TeknooEastCommon/api/Jwt/form.json.twig'
         tokenTemplate: '@@TeknooEastCommon/api/Jwt/token.json.twig'
+    options:
+        openapi:
+            summary: 'Get a new JWT token from a valid one'
+            responses:
+                '200':
+                    description: 'The JWT token'
+                    content:
+                        application/json:
+                            schema:
+                                type: 'object'
+                                required: ['meta', 'data']
+                                properties:
+                                    meta:
+                                        type: 'object'
+                                        properties:
+                                            error: { const: false }
+                                    data:
+                                        type: 'object'
+                                        required: ['token']
+                                        properties:
+                                            token: { type: 'string' }

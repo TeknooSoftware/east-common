@@ -312,6 +312,71 @@ my_api_user_list:
         template: '@@TeknooEastCommon/api/AdminUser/list.json.twig'
 ```
 
+Describe the JSON API with an OpenAPI document
+----------------------------------------------
+
+East Common builds an OpenAPI 3.1 document from the routes of the application. A route is in the document when its
+default `api` is not empty and its path matches one of the patterns `openApiPaths` (regular expressions, like the
+`path` of `access_control`). Each operation is deduced from the defaults of its route, as the endpoints of East Common
+use them:
+
+* the path parameters, and one operation for each method (`GET` when the route accepts all methods);
+* `itemsPerPage`: a list, with the query parameters `page`, `order` and `direction`, and the collection envelope;
+* `formClass`: a body for `POST`, `PUT` and `PATCH`, and a `400` with the errors of the form. The body is described
+  from the fields of the form, built as in the API with the `formOptions` of the route, completed by the key
+  `formOptions` of the route option `openapi`. No field is required: a missing field keeps its value. Only static
+  choices are listed, never the choices of a `choice_loader`. A form that needs the values of a request to be built is
+  not described;
+* `formClass`, `objectClass` and `route`: a creation, answered by a redirection `302`;
+* `route` without `template`: a redirection `302`;
+* the error envelope for the `4XX` and `5XX` responses.
+
+The route option `openapi` completes the deduced operation (`summary`, `description`, `tags`, `security`,
+`requestBody`, `responses`): a map is merged, a list or a `schema` replaces the deduced one. `openapi: false` removes
+a route. Do not set this option on an import: Symfony replaces the whole option of each imported route.
+
+Import `openapi_document_routing.yaml` with all its defaults, even when they are empty: the query and the body of a
+request cannot change them. The document is served at `<prefix>/openapi.json`, without the envelope `{meta, data}`.
+Put this route in a firewall that the readers of the document can reach.
+
+```yaml
+#In routes/common.yaml
+_east_common_openapi_document:
+    resource: '@TeknooEastCommonBundle/config/openapi_document_routing.yaml'
+    prefix: '/documentation/api'
+    defaults:
+        openApiTitle: 'My application'
+        openApiVersion: '1.0.0'
+        openApiDescription: ''
+        openApiPaths: ['^/api/']
+        openApiSecuritySchemes:
+            bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }
+```
+
+Import `openapi_ui_routing.yaml` to show the document with Swagger UI. East Common ships no file of Swagger UI and
+uses no CDN: copy `swagger-ui.css` and `swagger-ui-bundle.js` from the folder `dist/` of a fixed release of
+[Swagger UI](https://github.com/swagger-api/swagger-ui/releases), with its license, into the public folder of the
+application. The defaults `openApiUrl`, `swaggerUiCss` and `swaggerUiJs` give their URLs and the URL of the document
+to the page of the bundle. The page reads them in the defaults of the route: the query of a request cannot change them.
+
+```yaml
+#In routes/common.yaml
+_east_common_openapi_ui:
+    resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
+    prefix: '/documentation/api'
+    trailing_slash_on_root: false
+    defaults:
+        errorTemplate: '@@App/Error/<error>.html.twig'
+        openApiUrl: '/documentation/api/openapi.json'
+        swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
+        swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
+```
+
+To show Swagger UI in the layout of the application, give instead your own `template`, which includes
+`@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig` with `only` and the variables `openApiUrl`, `swaggerUiCss`,
+`swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces. Give these variables values that the request
+cannot change: never view parameters filled from the query or the body.
+
 Authenticate API clients with API keys and JWT tokens
 -----------------------------------------------------
 

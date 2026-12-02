@@ -1,0 +1,18 @@
+{# @TeknooEastCommon/OpenApi/swagger-ui.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}API documentation{% endblock %}</title>
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        {# The URLs are defaults of the route: the query and the body of the request cannot change them #}
+        {% include '@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig' with {
+            openApiUrl: app.request.attributes.get('openApiUrl'),
+            swaggerUiCss: app.request.attributes.get('swaggerUiCss'),
+            swaggerUiJs: app.request.attributes.get('swaggerUiJs'),
+        } only %}
+    </body>
+</html>

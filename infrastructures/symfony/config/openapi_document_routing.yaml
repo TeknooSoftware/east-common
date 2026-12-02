@@ -1,0 +1,13 @@
+# OpenAPI document of the JSON API, built from the routes of the application. The application imports this file with
+# the defaults `openApiTitle`, `openApiVersion`, `openApiDescription`, `openApiPaths` and `openApiSecuritySchemes`, all
+# required, even empty. The page of Swagger UI is in `openapi_ui_routing.yaml`.
+_teknoo_common_openapi_document:
+    path: '/openapi.json'
+    methods:  ['GET']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.openapi'
+        api: 'json'
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        template: '@@TeknooEastCommon/OpenApi/document.json.twig'
+    options:
+        openapi: false

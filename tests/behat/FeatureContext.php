@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace Teknoo\Tests\East\Common\Behat;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\PyStringNode;
 use Behat\Hook\BeforeScenario;
 use Behat\Step\Given;
 use Behat\Step\Then;
@@ -1024,6 +1025,12 @@ class FeatureContext implements Context
     public function iShouldGet(string $body): void
     {
         Assert::assertEquals($body, (string) $this->response->getBody());
+    }
+
+    #[Then('the response body contains:')]
+    public function theResponseBodyContains(PyStringNode $text): void
+    {
+        Assert::assertStringContainsString($text->getRaw(), (string) $this->response->getBody());
     }
 
     #[Then('The client must accept an error')]

@@ -1,0 +1,2 @@
+{# @TeknooEastCommon/OpenApi/document.json.twig #}
+{{ openApiDocument|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_PRESERVE_ZERO_FRACTION'))|raw }}

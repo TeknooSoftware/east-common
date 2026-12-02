@@ -1,0 +1,9 @@
+# Page of Swagger UI, reading the OpenAPI document of `openapi_document_routing.yaml`. The application imports this file
+# with the defaults `errorTemplate`, `openApiUrl`, `swaggerUiCss` and `swaggerUiJs`, or with its own `template`, which
+# includes `@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig`.
+_teknoo_common_openapi_ui:
+    path: '/'
+    methods:  ['GET']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.static'
+        template: '@@TeknooEastCommon/OpenApi/swagger-ui.html.twig'

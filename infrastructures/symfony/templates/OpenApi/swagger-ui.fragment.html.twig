@@ -1,0 +1,17 @@
+{# @TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig #}
+{#
+ # Swagger UI reading the OpenAPI document at `openApiUrl`. The application serves the files `swaggerUiCss` and
+ # `swaggerUiJs` of the distribution of Swagger UI. `nonce` is optional, for a Content-Security-Policy with nonces.
+ # Include it with `only` and values that the request cannot change.
+ #}
+<link rel="stylesheet" href="{{ swaggerUiCss }}">
+<div id="swagger-ui"></div>
+<script src="{{ swaggerUiJs }}"{% if nonce is defined and nonce is not empty %} nonce="{{ nonce }}"{% endif %}></script>
+<script{% if nonce is defined and nonce is not empty %} nonce="{{ nonce }}"{% endif %}>
+    window.ui = SwaggerUIBundle({
+        url: '{{ openApiUrl|e('js') }}',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        presets: [SwaggerUIBundle.presets.apis],
+    });
+</script>

@@ -56,6 +56,7 @@ parameters:
     teknoo.east.common.endpoint.jwt.create_token_from_form.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.media.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.minifier.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
+    teknoo.east.common.endpoint.openapi.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
     teknoo.east.common.endpoint.static.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
     teknoo.east.common.endpoint.user_recovery.prepare.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
 
@@ -72,6 +73,19 @@ services:
         public: true
         arguments:
             - '@teknoo.east.common.endpoint.static.bowl'
+            - '@service_container'
+
+    teknoo.east.common.endpoint.openapi.bowl:
+        class: '%teknoo.east.common.endpoint.openapi.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Contracts\Recipe\Plan\RenderOpenApiDocumentEndPointInterface'
+            - 0
+
+    teknoo.east.common.endpoint.openapi:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.openapi.bowl'
             - '@service_container'
 
     #2FA
@@ -309,6 +323,18 @@ services:
         class: 'Teknoo\East\CommonBundle\Recipe\Step\RedirectClient'
         arguments:
             - '@Psr\Http\Message\ResponseFactoryInterface'
+            - '@router'
+        public: true
+
+    Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies:
+        class: 'Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies'
+        arguments:
+            - '@form.factory'
+        public: true
+
+    Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes:
+        class: 'Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes'
+        arguments:
             - '@router'
         public: true
 

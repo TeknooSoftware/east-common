@@ -64,7 +64,7 @@
         "php-di/php-di": "^7.1.1",
         "teknoo/immutable": "^3.0.22",
         "teknoo/states": "^7.1.12",
-        "teknoo/recipe": "^7.3",
+        "teknoo/recipe": "^7.3.4",
         "teknoo/east-foundation": "^9.6"
     },
     "require-dev": {

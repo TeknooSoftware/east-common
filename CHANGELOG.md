@@ -12,6 +12,7 @@
 - Pages of the passkeys of the current user (`passkeys_routing.yaml`): list and registration (form `PasskeyType`),
   removal with `POST` and the CSRF token `teknoo_east_common_passkeys_delete`. The application gives the template.
 - `public/js/passkey.js`, the JS of the browser for the passkeys, without dependency, driven by `data-*` attributes.
+- Requires Recipe 7.3.4: an exception thrown by the success callback of a promise goes to its next promise.
 
 ## [4.12.0] - 2026-12-02
 ### Stable Release

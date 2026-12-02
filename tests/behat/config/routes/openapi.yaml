@@ -24,6 +24,16 @@ _teknoo_common_tests_openapi_ui:
         swaggerUiCss: '/libs/swagger-ui/swagger-ui.css'
         swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js'
 
+# Page of Swagger UI in a template of the application with a `<base>` element, without the links to the operations
+_teknoo_common_tests_openapi_ui_without_deep_linking:
+    resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'
+    prefix: '/documentation/api-without-deep-linking'
+    name_prefix: 'without_deep_linking'
+    trailing_slash_on_root: false
+    defaults:
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        template: '@@EastCommonTests/OpenApi/page-without-deep-linking.html.twig'
+
 # Page of Swagger UI in a template of the application, with a nonce for a Content-Security-Policy
 _teknoo_common_tests_openapi_ui_with_nonce:
     resource: '@TeknooEastCommonBundle/config/openapi_ui_routing.yaml'

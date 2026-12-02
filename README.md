@@ -374,8 +374,9 @@ _east_common_openapi_ui:
 
 To show Swagger UI in the layout of the application, give instead your own `template`, which includes
 `@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig` with `only` and the variables `openApiUrl`, `swaggerUiCss`,
-`swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces. Give these variables values that the request
-cannot change: never view parameters filled from the query or the body.
+`swaggerUiJs`, and `nonce` for a Content-Security-Policy with nonces. Give `deepLinking: false` when the layout has a
+`<base>` element: Swagger UI puts the operation opened in the URL of the page, relative to this element. Give these
+variables values that the request cannot change: never view parameters filled from the query or the body.
 
 Authenticate API clients with API keys and JWT tokens
 -----------------------------------------------------

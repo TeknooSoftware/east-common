@@ -2,6 +2,7 @@
 {#
  # Swagger UI reading the OpenAPI document at `openApiUrl`. The application serves the files `swaggerUiCss` and
  # `swaggerUiJs` of the distribution of Swagger UI. `nonce` is optional, for a Content-Security-Policy with nonces.
+ # `deepLinking: false` disables the links to the operations in the URL, for a page with a `<base>` element.
  # Include it with `only` and values that the request cannot change.
  #}
 <link rel="stylesheet" href="{{ swaggerUiCss }}">
@@ -11,7 +12,7 @@
     window.ui = SwaggerUIBundle({
         url: '{{ openApiUrl|e('js') }}',
         dom_id: '#swagger-ui',
-        deepLinking: true,
+        deepLinking: {% if deepLinking is defined and deepLinking is same as(false) %}false{% else %}true{% endif %},
         presets: [SwaggerUIBundle.presets.apis],
     });
 </script>

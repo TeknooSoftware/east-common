@@ -1,5 +1,11 @@
 # Teknoo Software - Common - Change Log
 
+## [4.11.1] - 2026-12-02
+### Stable Release
+#### Fixes
+- The fragment of Swagger UI accepts `deepLinking: false`, for a page with a `<base>` element: Swagger UI changed the
+  URL of the page into the URL of this element, and a reload opened another page.
+
 ## [4.11.0] - 2026-12-02
 ### Stable Release
 #### Evolutions

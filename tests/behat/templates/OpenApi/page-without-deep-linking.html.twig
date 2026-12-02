@@ -1,0 +1,15 @@
+{# @EastCommonTests/OpenApi/page-without-deep-linking.html.twig #}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <base href="https://foo.com">
+    </head>
+    <body>
+        {% include '@TeknooEastCommon/OpenApi/swagger-ui.fragment.html.twig' with {
+            openApiUrl: '/documentation/api/openapi.json',
+            swaggerUiCss: '/libs/swagger-ui/swagger-ui.css',
+            swaggerUiJs: '/libs/swagger-ui/swagger-ui-bundle.js',
+            deepLinking: false,
+        } only %}
+    </body>
+</html>

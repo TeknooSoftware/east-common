@@ -800,6 +800,24 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
               url: '\/documentation\/api\/openapi.json',
       """
 
+  Scenario: Get the page of Swagger UI, with the links to the operations in the URL by default
+    When the API client sends a "GET" request to "https://foo.com/documentation/api"
+    Then the API response status code is 200
+    And the response body contains:
+      """
+              dom_id: '#swagger-ui',
+              deepLinking: true,
+      """
+
+  Scenario: Get the page of Swagger UI in a layout with a base element, without the links to the operations in the URL
+    When the API client sends a "GET" request to "https://foo.com/documentation/api-without-deep-linking"
+    Then the API response status code is 200
+    And the response body contains:
+      """
+              dom_id: '#swagger-ui',
+              deepLinking: false,
+      """
+
   Scenario: Get the page of Swagger UI, with a nonce on its scripts
     When the API client sends a "GET" request to "https://foo.com/documentation/api-with-nonce"
     Then the API response status code is 200

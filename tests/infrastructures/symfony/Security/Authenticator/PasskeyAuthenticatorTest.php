@@ -163,6 +163,23 @@ class PasskeyAuthenticatorTest extends TestCase
         )->authenticate($this->buildRequest());
     }
 
+    public function testAuthenticateWhenTheCeremonyDoesNotAnswer(): void
+    {
+        $ceremony = $this->createMock(PasskeyCeremonyInterface::class);
+        $ceremony->expects($this->once())->method('check')->willReturnSelf();
+
+        $writer = $this->createMock(SymfonyUserWriter::class);
+        $writer->expects($this->never())->method('save');
+
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+        $this->expectExceptionMessage('teknoo.east.common.passkeys.error.invalid');
+
+        $this->buildAuthenticator(
+            ceremony: $ceremony,
+            writer: $writer,
+        )->authenticate($this->buildRequest());
+    }
+
     public function testAuthenticate(): void
     {
         $user = new User()->setEmail('john@example.com');

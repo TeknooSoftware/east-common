@@ -95,39 +95,44 @@ class PasskeyAuthenticator extends AbstractAuthenticator
             throw new CustomUserMessageAuthenticationException('teknoo.east.common.passkeys.error.missing');
         }
 
-        /** @var Promise<User, User|Throwable, mixed> $promise */
+        /** @var Promise<User, Passport, mixed> $promise */
         $promise = new Promise(
-            static fn (User $user): User => $user,
-            static fn (#[SensitiveParameter] Throwable $error): Throwable => $error,
+            function (User $user) use ($request): Passport {
+                //The counter and the date of the last use of the passkey changed
+                $this->userWriter->save($user);
+
+                $badges = [new RememberMeBadge()];
+                if ($this->enableCsrf) {
+                    $badges[] = new CsrfTokenBadge(
+                        $this->csrfTokenId,
+                        $request->getPayload()->getString($this->csrfParameter),
+                    );
+                }
+
+                return new SelfValidatingPassport(
+                    new UserBadge($user->getEmail(), $this->userProvider->loadUserByIdentifier(...)),
+                    $badges,
+                );
+            },
+            static function (#[SensitiveParameter] Throwable $error): never {
+                //A DomainException is a refusal of the ceremony. Another error is a failure of the database
+                if ($error instanceof DomainException) {
+                    throw new CustomUserMessageAuthenticationException(
+                        'teknoo.east.common.passkeys.error.invalid',
+                        [],
+                        0,
+                        $error,
+                    );
+                }
+
+                throw new AuthenticationServiceException('teknoo.east.common.passkeys.error.unavailable', 0, $error);
+            },
         );
 
         ($this->ceremony)()->check($credential, $promise);
 
-        $user = $promise->fetchResult();
-        if ($user instanceof Throwable && !$user instanceof DomainException) {
-            //A DomainException is a refusal of the ceremony. Another error is a failure of the database
-            throw new AuthenticationServiceException('teknoo.east.common.passkeys.error.unavailable', 0, $user);
-        }
-
-        if (!$user instanceof User) {
-            throw new CustomUserMessageAuthenticationException('teknoo.east.common.passkeys.error.invalid');
-        }
-
-        //The counter and the date of the last use of the passkey changed
-        $this->userWriter->save($user);
-
-        $badges = [new RememberMeBadge()];
-        if ($this->enableCsrf) {
-            $badges[] = new CsrfTokenBadge(
-                $this->csrfTokenId,
-                $request->getPayload()->getString($this->csrfParameter),
-            );
-        }
-
-        return new SelfValidatingPassport(
-            new UserBadge($user->getEmail(), $this->userProvider->loadUserByIdentifier(...)),
-            $badges,
-        );
+        return $promise->fetchResult()
+            ?? throw new CustomUserMessageAuthenticationException('teknoo.east.common.passkeys.error.invalid');
     }
 
     public function createToken(Passport $passport, string $firewallName): TokenInterface

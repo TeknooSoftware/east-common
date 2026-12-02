@@ -33,7 +33,6 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Log\LoggerInterface;
 use Teknoo\East\Common\Contracts\User\BearerTokenFactoryInterface;
 use Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface;
-use Teknoo\East\Common\Contracts\Recipe\Plan\PasskeyRequestOptionsEndPointInterface;
 use Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint;
 use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyRequest;
 use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyCreation;
@@ -41,8 +40,6 @@ use Teknoo\East\Common\Recipe\Step\User\RegisterPasskey;
 use Teknoo\East\Common\Recipe\Step\User\RemovePasskey;
 use Teknoo\East\Common\Recipe\Plan\ManagePasskeysEndPoint;
 use Teknoo\East\Common\Recipe\Plan\DeletePasskeyEndPoint;
-use Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface;
-use Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface;
 use Teknoo\East\Common\User\BearerTokenFactory;
 use Teknoo\East\Common\Contracts\DBSource\ManagerInterface as DbManagerInterface;
 use Teknoo\East\Common\Contracts\DBSource\Repository\MediaRepositoryInterface;
@@ -974,10 +971,6 @@ class ContainerTest extends TestCase
         $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
 
         $this->assertInstanceOf(ManagePasskeysEndPoint::class, $container->get(ManagePasskeysEndPoint::class));
-        $this->assertInstanceOf(
-            ManagePasskeysEndPointInterface::class,
-            $container->get(ManagePasskeysEndPointInterface::class)
-        );
     }
 
     public function testDeletePasskeyEndPoint(): void
@@ -993,10 +986,6 @@ class ContainerTest extends TestCase
         $container->set('teknoo.east.common.plan.default_error_template', 'foo.template');
 
         $this->assertInstanceOf(DeletePasskeyEndPoint::class, $container->get(DeletePasskeyEndPoint::class));
-        $this->assertInstanceOf(
-            DeletePasskeyEndPointInterface::class,
-            $container->get(DeletePasskeyEndPointInterface::class)
-        );
     }
 
     public function testPasskeyRequestOptionsEndPoint(): void
@@ -1011,11 +1000,6 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             PasskeyRequestOptionsEndPoint::class,
             $container->get(PasskeyRequestOptionsEndPoint::class)
-        );
-
-        $this->assertInstanceOf(
-            PasskeyRequestOptionsEndPointInterface::class,
-            $container->get(PasskeyRequestOptionsEndPointInterface::class)
         );
     }
 

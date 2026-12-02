@@ -27,7 +27,6 @@ namespace Teknoo\East\Common\Recipe\Plan;
 
 use Psr\Http\Message\ServerRequestInterface;
 use Stringable;
-use Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\User\LoadCurrentUserInterface;
@@ -37,6 +36,7 @@ use Teknoo\East\Common\Recipe\Step\RenderError;
 use Teknoo\East\Common\Recipe\Step\SaveObject;
 use Teknoo\East\Common\Recipe\Step\User\RemovePasskey;
 use Teknoo\Recipe\Bowl\Bowl;
+use Teknoo\Recipe\EditablePlanInterface;
 use Teknoo\Recipe\Ingredient\Ingredient;
 use Teknoo\Recipe\Plan\EditablePlanTrait;
 use Teknoo\Recipe\RecipeInterface;
@@ -49,7 +49,7 @@ use Teknoo\Recipe\RecipeInterface;
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
  * @author      Richard Déloge <richard@teknoo.software>
  */
-class DeletePasskeyEndPoint implements DeletePasskeyEndPointInterface
+class DeletePasskeyEndPoint implements EditablePlanInterface
 {
     use EditablePlanTrait;
 

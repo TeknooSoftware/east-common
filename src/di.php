@@ -36,13 +36,10 @@ use Teknoo\East\Common\Contracts\Recipe\Plan\CreateJwtTokenEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\CreateJwtTokenFromFormEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\CreateObjectEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\DeleteApiKeyEndPointInterface;
-use Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\DeleteObjectEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\EditObjectEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\ListObjectEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\ManageApiKeysEndPointInterface;
-use Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface;
-use Teknoo\East\Common\Contracts\Recipe\Plan\PasskeyRequestOptionsEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierCommandInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Plan\PrepareRecoveryAccessEndPointInterface;
@@ -604,7 +601,6 @@ return [
         );
     },
 
-    ManagePasskeysEndPointInterface::class => get(ManagePasskeysEndPoint::class),
     ManagePasskeysEndPoint::class => static function (
         ContainerInterface $container
     ): ManagePasskeysEndPoint {
@@ -625,7 +621,6 @@ return [
         );
     },
 
-    DeletePasskeyEndPointInterface::class => get(DeletePasskeyEndPoint::class),
     DeletePasskeyEndPoint::class => static function (
         ContainerInterface $container
     ): DeletePasskeyEndPoint {
@@ -648,7 +643,6 @@ return [
         );
     },
 
-    PasskeyRequestOptionsEndPointInterface::class => get(PasskeyRequestOptionsEndPoint::class),
     PasskeyRequestOptionsEndPoint::class => static function (
         ContainerInterface $container
     ): PasskeyRequestOptionsEndPoint {

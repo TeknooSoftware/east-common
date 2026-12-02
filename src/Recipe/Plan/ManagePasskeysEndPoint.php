@@ -27,7 +27,6 @@ namespace Teknoo\East\Common\Recipe\Plan;
 
 use Psr\Http\Message\ServerRequestInterface;
 use Stringable;
-use Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormHandlingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormProcessingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
@@ -40,6 +39,7 @@ use Teknoo\East\Common\Recipe\Step\SaveObject;
 use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyCreation;
 use Teknoo\East\Common\Recipe\Step\User\RegisterPasskey;
 use Teknoo\Recipe\Bowl\Bowl;
+use Teknoo\Recipe\EditablePlanInterface;
 use Teknoo\Recipe\Ingredient\Ingredient;
 use Teknoo\Recipe\Plan\EditablePlanTrait;
 use Teknoo\Recipe\RecipeInterface;
@@ -53,7 +53,7 @@ use Teknoo\Recipe\RecipeInterface;
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
  * @author      Richard Déloge <richard@teknoo.software>
  */
-class ManagePasskeysEndPoint implements ManagePasskeysEndPointInterface
+class ManagePasskeysEndPoint implements EditablePlanInterface
 {
     use EditablePlanTrait;
 

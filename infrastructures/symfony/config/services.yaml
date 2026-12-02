@@ -277,7 +277,7 @@ services:
     teknoo.east.common.endpoint.passkeys.login_options.bowl:
         class: '%teknoo.east.common.endpoint.passkeys.login_options.bowl.class%'
         arguments:
-            - '@Teknoo\East\Common\Contracts\Recipe\Plan\PasskeyRequestOptionsEndPointInterface'
+            - '@Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint'
             - 0
 
     teknoo.east.common.endpoint.passkeys.login_options:
@@ -290,7 +290,7 @@ services:
     teknoo.east.common.endpoint.passkeys.manage.bowl:
         class: '%teknoo.east.common.endpoint.passkeys.manage.bowl.class%'
         arguments:
-            - '@Teknoo\East\Common\Contracts\Recipe\Plan\ManagePasskeysEndPointInterface'
+            - '@Teknoo\East\Common\Recipe\Plan\ManagePasskeysEndPoint'
             - 0
 
     teknoo.east.common.endpoint.passkeys.manage:
@@ -303,7 +303,7 @@ services:
     teknoo.east.common.endpoint.passkeys.delete.bowl:
         class: '%teknoo.east.common.endpoint.passkeys.delete.bowl.class%'
         arguments:
-            - '@Teknoo\East\Common\Contracts\Recipe\Plan\DeletePasskeyEndPointInterface'
+            - '@Teknoo\East\Common\Recipe\Plan\DeletePasskeyEndPoint'
             - 0
 
     teknoo.east.common.endpoint.passkeys.delete:

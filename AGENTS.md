@@ -87,3 +87,20 @@ All verification must be performed via the provided `Makefile`.
   `teknoo.east.common.bundle.api_keys.prefer_real_date` (`false` by default) for the API keys; the PHP-DI values
   `teknoo.east.common.user.bearer_tokens.token_prefix` and
   `teknoo.east.common.user.bearer_tokens.prefer_real_date` (`false` by default) for the bearer tokens.
+
+## Passkeys
+
+- Since 4.13, a `Passkey`, in `PasskeysAuth` (with a random `userHandle`), is a WebAuthn credential of a user. Binary
+  values are stored in base64url. `User` keeps one instance of each AuthData class, so the passkeys are items of one
+  container, like the API keys.
+- The port `Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface` runs the registration and the sign in. Its
+  only implementation is in `infrastructures/webauthn/` (namespace `Teknoo\East\Common\WebAuthn\`, library
+  `web-auth/webauthn-lib`, in `require-dev` and `suggest`): no `Webauthn\` class in `src/`. Its `di.php` is optional
+  and needs `teknoo.east.common.passkeys.{rp_id,rp_name,allowed_origins}`.
+- `PasskeyOptionsStorage` keeps the options of each ceremony in the Symfony session, by challenge, usable once.
+- `PasskeyAuthenticator` (firewall key `passkey`, `PasskeyAuthenticatorFactory`) gives a `PasskeyToken`: scheb asks
+  the 2FA only when this class is in its `security_tokens`. `PasskeyAuthenticatedUserProvider` refreshes these users.
+- Tests: `tests/infrastructures/webauthn/Support/VirtualAuthenticator.php` is a software authenticator (P-256, CBOR,
+  attestation `none`), used by PHPUnit and Behat. In Behat, `addObject()` of the memory repository adds other
+  criteria (here `authData.passkeys.credential_id`) to the object of `setObject()`.
+- The JS of the browser is `infrastructures/symfony/public/js/passkey.js`, without dependency. It is not tested.

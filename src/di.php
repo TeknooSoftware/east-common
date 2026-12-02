@@ -70,10 +70,13 @@ use Teknoo\East\Common\Recipe\Plan\CreateJwtTokenEndPoint;
 use Teknoo\East\Common\Recipe\Plan\CreateJwtTokenFromFormEndPoint;
 use Teknoo\East\Common\Recipe\Plan\CreateObjectEndPoint;
 use Teknoo\East\Common\Recipe\Plan\DeleteApiKeyEndPoint;
+use Teknoo\East\Common\Recipe\Plan\DeletePasskeyEndPoint;
 use Teknoo\East\Common\Recipe\Plan\DeleteObjectEndPoint;
 use Teknoo\East\Common\Recipe\Plan\EditObjectEndPoint;
 use Teknoo\East\Common\Recipe\Plan\ListObjectEndPoint;
 use Teknoo\East\Common\Recipe\Plan\ManageApiKeysEndPoint;
+use Teknoo\East\Common\Recipe\Plan\ManagePasskeysEndPoint;
+use Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint;
 use Teknoo\East\Common\Recipe\Plan\MinifierCommand;
 use Teknoo\East\Common\Recipe\Plan\MinifierEndPoint;
 use Teknoo\East\Common\Recipe\Plan\PrepareRecoveryAccessEndPoint;
@@ -106,12 +109,17 @@ use Teknoo\East\Common\Recipe\Step\SendMedia;
 use Teknoo\East\Common\Recipe\Step\SlugPreparation;
 use Teknoo\East\Common\Recipe\Step\Stop;
 use Teknoo\East\Common\Recipe\Step\User\FindUserByEmail;
+use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyCreation;
+use Teknoo\East\Common\Recipe\Step\User\PreparePasskeyRequest;
 use Teknoo\East\Common\Recipe\Step\User\PrepareRecoveryAccess;
+use Teknoo\East\Common\Recipe\Step\User\RegisterPasskey;
 use Teknoo\East\Common\Recipe\Step\User\RemoveApiKey;
+use Teknoo\East\Common\Recipe\Step\User\RemovePasskey;
 use Teknoo\East\Common\Recipe\Step\User\RemoveRecoveryAccess;
 use Teknoo\East\Common\Service\DeletingService;
 use Teknoo\East\Common\Service\FindSlugService;
 use Teknoo\East\Common\Contracts\User\BearerTokenFactoryInterface;
+use Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface;
 use Teknoo\East\Common\User\BearerTokenFactory;
 use Teknoo\East\Common\User\RecoveryAccess\TimeLimitedToken;
 use Teknoo\East\Common\Writer\MediaWriter;
@@ -339,7 +347,11 @@ return [
         ),
     FindUserByEmail::class => create(),
     PrepareRecoveryAccess::class => create(),
+    PreparePasskeyRequest::class => create()->constructor(get(PasskeyCeremonyInterface::class)),
+    PreparePasskeyCreation::class => create()->constructor(get(PasskeyCeremonyInterface::class)),
+    RegisterPasskey::class => create()->constructor(get(PasskeyCeremonyInterface::class)),
     RemoveApiKey::class => create(),
+    RemovePasskey::class => create(),
     RemoveRecoveryAccess::class => create(),
 
     //Base recipe
@@ -586,6 +598,62 @@ return [
             $container->get(RenderError::class),
             $defaultErrorTemplate,
             checkCsrfToken: $checkCsrfToken,
+        );
+    },
+
+    ManagePasskeysEndPoint::class => static function (
+        ContainerInterface $container
+    ): ManagePasskeysEndPoint {
+        $defaultErrorTemplate = $container->get('teknoo.east.common.get_default_error_template');
+
+        return new ManagePasskeysEndPoint(
+            $container->get(OriginalRecipeInterface::class . ':Auth'),
+            $container->get(CreateObject::class),
+            $container->get(LoadCurrentUserInterface::class),
+            $container->get(FormHandlingInterface::class),
+            $container->get(FormProcessingInterface::class),
+            $container->get(RegisterPasskey::class),
+            $container->get(SaveObject::class),
+            $container->get(PreparePasskeyCreation::class),
+            $container->get(RenderFormInterface::class),
+            $container->get(RenderError::class),
+            $defaultErrorTemplate,
+        );
+    },
+
+    DeletePasskeyEndPoint::class => static function (
+        ContainerInterface $container
+    ): DeletePasskeyEndPoint {
+        $checkCsrfToken = null;
+        if ($container->has(CheckCsrfTokenInterface::class)) {
+            $checkCsrfToken = $container->get(CheckCsrfTokenInterface::class);
+        }
+
+        $defaultErrorTemplate = $container->get('teknoo.east.common.get_default_error_template');
+
+        return new DeletePasskeyEndPoint(
+            $container->get(OriginalRecipeInterface::class . ':Auth'),
+            $container->get(LoadCurrentUserInterface::class),
+            $container->get(RemovePasskey::class),
+            $container->get(SaveObject::class),
+            $container->get(RedirectClientInterface::class),
+            $container->get(RenderError::class),
+            $defaultErrorTemplate,
+            checkCsrfToken: $checkCsrfToken,
+        );
+    },
+
+    PasskeyRequestOptionsEndPoint::class => static function (
+        ContainerInterface $container
+    ): PasskeyRequestOptionsEndPoint {
+        $defaultErrorTemplate = $container->get('teknoo.east.common.get_default_error_template');
+
+        return new PasskeyRequestOptionsEndPoint(
+            $container->get(OriginalRecipeInterface::class . ':Auth'),
+            $container->get(PreparePasskeyRequest::class),
+            $container->get(Render::class),
+            $container->get(RenderError::class),
+            $defaultErrorTemplate,
         );
     },
 

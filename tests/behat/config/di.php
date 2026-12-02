@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace Teknoo\Tests\East\Common\Behat;
 
+use ArrayObject;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use Psr\Container\ContainerInterface;
@@ -48,6 +49,10 @@ use function DI\get;
 
 return [
     'teknoo.east.common.user.bearer_tokens.token_prefix' => 'bt_',
+
+    'teknoo.east.common.passkeys.rp_id' => 'foo.com',
+    'teknoo.east.common.passkeys.rp_name' => 'Foo',
+    'teknoo.east.common.passkeys.allowed_origins' => static fn (): ArrayObject => new ArrayObject([]),
 
     MyObjectRepository::class => static function (ContainerInterface $container): MyObjectRepository {
         $repository = $container->get(ObjectManager::class)->getRepository(MyObject::class);

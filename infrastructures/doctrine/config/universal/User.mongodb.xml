@@ -27,6 +27,9 @@
             <index unique="true" sparse="true">
                 <key name="authData.tokens.token_digest" order="asc" />
             </index>
+            <index unique="true" sparse="true">
+                <key name="authData.passkeys.credential_id" order="asc" />
+            </index>
         </indexes>
     </document>
 </doctrine-mongo-mapping>

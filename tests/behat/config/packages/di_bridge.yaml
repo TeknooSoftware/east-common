@@ -7,5 +7,6 @@ di_bridge:
     - '%kernel.project_dir%/infrastructures/symfony/config/di.php'
     - '%kernel.project_dir%/infrastructures/flysystem/di.php'
     - '%kernel.project_dir%/infrastructures/minify/di.php'
+    - '%kernel.project_dir%/infrastructures/webauthn/di.php'
     - '%kernel.project_dir%/infrastructures/di.php'
     - '%kernel.project_dir%/tests/behat/config/di.php'

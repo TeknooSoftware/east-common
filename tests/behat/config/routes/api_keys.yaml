@@ -10,6 +10,14 @@ api_keys_common:
         formOptions: { csrf_protection: false }
         template: '@@EastCommonTests/User/api_keys.json.twig'
 
+passkeys_common:
+    resource: '@TeknooEastCommonBundle/config/passkeys_routing.yaml'
+    prefix: '/user/common'
+    defaults:
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        formOptions: { csrf_protection: false }
+        template: '@@EastCommonTests/User/passkeys.json.twig'
+
 jwt_common:
     resource: '@TeknooEastCommonBundle/config/jwt_routing.yaml'
     prefix: '/user/common'

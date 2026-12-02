@@ -29,6 +29,7 @@ use Symfony\Bundle\SecurityBundle\DependencyInjection\SecurityExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 use Teknoo\East\CommonBundle\DependencyInjection\Security\Factory\BearerTokenAuthenticatorFactory;
+use Teknoo\East\CommonBundle\DependencyInjection\Security\Factory\PasskeyAuthenticatorFactory;
 
 /**
  * East Common integration in Symfony platform. With Symfony Security, it adds the key `bearer_token` to the
@@ -52,6 +53,7 @@ class TeknooEastCommonBundle extends Bundle
         $extension = $container->getExtension('security');
         if ($extension instanceof SecurityExtension) {
             $extension->addAuthenticatorFactory(new BearerTokenAuthenticatorFactory());
+            $extension->addAuthenticatorFactory(new PasskeyAuthenticatorFactory());
         }
     }
 }

@@ -9,12 +9,14 @@ parameters:
     teknoo.east.common.bundle.api_keys_authenticated_user_provider.class: 'Teknoo\East\CommonBundle\Provider\ApiKeysAuthenticatedUserProvider'
     teknoo.east.common.bundle.password_authenticated_user_provider.class: 'Teknoo\East\CommonBundle\Provider\PasswordAuthenticatedUserProvider'
     teknoo.east.common.bundle.third_party_authenticated_user_provider.class: 'Teknoo\East\CommonBundle\Provider\ThirdPartyAuthenticatedUserProvider'
+    teknoo.east.common.bundle.passkey_authenticated_user_provider.class: 'Teknoo\East\CommonBundle\Provider\PasskeyAuthenticatedUserProvider'
     teknoo.east.common.bundle.user_with_recovery_access_provider.class: 'Teknoo\East\CommonBundle\Provider\RecoveringAccessUserProvider'
     teknoo.east.common.bundle.password_authenticated_user_provider.default_algo: 'sodium'
 
     #Authenticator
     teknoo.east.common.bundle.security.authenticator.oauth2.class: 'Teknoo\East\CommonBundle\Security\Authenticator\OAuth2Authenticator'
     teknoo.east.common.bundle.security.authenticator.bearer_token.class: 'Teknoo\East\CommonBundle\Security\Authenticator\BearerTokenAuthenticator'
+    teknoo.east.common.bundle.security.authenticator.passkey.class: 'Teknoo\East\CommonBundle\Security\Authenticator\PasskeyAuthenticator'
 
     #Writer
     teknoo.east.common.bundle.writer.user.class: 'Teknoo\East\CommonBundle\Writer\SymfonyUserWriter'
@@ -28,6 +30,10 @@ parameters:
     teknoo.east.common.bundle.api_keys.prefer_real_date: false
     teknoo.east.common.bundle.bearer_tokens.authenticator.prefer_real_date: true
     teknoo.east.common.bundle.jwt.max_days_to_live: 1
+
+    #Passkeys
+    teknoo.east.common.bundle.passkeys.options_lifetime: 300
+    teknoo.east.common.bundle.passkeys.prefer_real_date: false
 
     #Assets
     teknoo.east.common.assets.no_overwrite: true
@@ -57,6 +63,9 @@ parameters:
     teknoo.east.common.endpoint.media.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.minifier.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.openapi.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
+    teknoo.east.common.endpoint.passkeys.login_options.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
+    teknoo.east.common.endpoint.passkeys.manage.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
+    teknoo.east.common.endpoint.passkeys.delete.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
     teknoo.east.common.endpoint.static.bowl.class: 'Teknoo\Recipe\Bowl\RecipeBowl'
     teknoo.east.common.endpoint.user_recovery.prepare.bowl.class: 'Teknoo\Recipe\Bowl\FiberRecipeBowl'
 
@@ -264,6 +273,58 @@ services:
             - '@teknoo.east.common.endpoint.api_keys.delete.bowl'
             - '@service_container'
 
+    #Passkeys
+    teknoo.east.common.endpoint.passkeys.login_options.bowl:
+        class: '%teknoo.east.common.endpoint.passkeys.login_options.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Recipe\Plan\PasskeyRequestOptionsEndPoint'
+            - 0
+
+    teknoo.east.common.endpoint.passkeys.login_options:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.passkeys.login_options.bowl'
+            - '@service_container'
+
+    teknoo.east.common.endpoint.passkeys.manage.bowl:
+        class: '%teknoo.east.common.endpoint.passkeys.manage.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Recipe\Plan\ManagePasskeysEndPoint'
+            - 0
+
+    teknoo.east.common.endpoint.passkeys.manage:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.passkeys.manage.bowl'
+            - '@service_container'
+
+    teknoo.east.common.endpoint.passkeys.delete.bowl:
+        class: '%teknoo.east.common.endpoint.passkeys.delete.bowl.class%'
+        arguments:
+            - '@Teknoo\East\Common\Recipe\Plan\DeletePasskeyEndPoint'
+            - 0
+
+    teknoo.east.common.endpoint.passkeys.delete:
+        class: 'Teknoo\East\Foundation\EndPoint\RecipeEndPoint'
+        public: true
+        arguments:
+            - '@teknoo.east.common.endpoint.passkeys.delete.bowl'
+            - '@service_container'
+
+    Teknoo\East\Common\Contracts\User\PasskeyOptionsStorageInterface:
+        alias: 'Teknoo\East\CommonBundle\Security\PasskeyOptionsStorage'
+        public: true
+
+    Teknoo\East\CommonBundle\Security\PasskeyOptionsStorage:
+        class: 'Teknoo\East\CommonBundle\Security\PasskeyOptionsStorage'
+        arguments:
+            - '@request_stack'
+            - '@Teknoo\East\Foundation\Time\DatesService'
+            - '%teknoo.east.common.bundle.passkeys.options_lifetime%'
+            - '%teknoo.east.common.bundle.passkeys.prefer_real_date%'
+
     Teknoo\East\Common\Contracts\User\ApiKeyTokenFactoryInterface:
         alias: 'Teknoo\East\CommonBundle\Security\ApiKeyTokenFactory'
         public: true
@@ -436,6 +497,11 @@ services:
         arguments:
             - '@Teknoo\East\Common\Loader\UserLoader'
 
+    Teknoo\East\CommonBundle\Provider\PasskeyAuthenticatedUserProvider:
+        class: '%teknoo.east.common.bundle.passkey_authenticated_user_provider.class%'
+        arguments:
+            - '@Teknoo\East\Common\Loader\UserLoader'
+
 
     Teknoo\East\CommonBundle\Provider\RecoveringAccessUserProvider:
         class: '%teknoo.east.common.bundle.user_with_recovery_access_provider.class%'
@@ -478,6 +544,24 @@ services:
             - ~ # failure handler of the firewall
             - ~ # second header of the firewall
             - '%teknoo.east.common.bundle.bearer_tokens.authenticator.prefer_real_date%'
+
+    # Parent of the authenticators of the firewalls with the key `passkey` (see PasskeyAuthenticatorFactory)
+    Teknoo\East\CommonBundle\Security\Authenticator\PasskeyAuthenticator:
+        class: '%teknoo.east.common.bundle.security.authenticator.passkey.class%'
+        abstract: true
+        arguments:
+            # The ceremony is built only to check a sign in, not on each request of the firewall
+            - !service_closure '@Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface'
+            - ~ # user provider of the firewall
+            - ~ # success handler of the firewall
+            - ~ # failure handler of the firewall
+            - '@security.http_utils'
+            - '@Teknoo\East\CommonBundle\Writer\SymfonyUserWriter'
+            - ~ # check path
+            - ~ # name of the field with the answer of the browser
+            - ~ # enable CSRF
+            - ~ # name of the field with the CSRF token
+            - ~ # id of the CSRF token
 
     #Listener
     # Render authentication failures of lexik/jwt-authentication-bundle like other errors of a JSON API

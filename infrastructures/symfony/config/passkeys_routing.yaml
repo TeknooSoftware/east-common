@@ -1,0 +1,24 @@
+# Pages of the passkeys of the current user. The HTML template is provided by the application.
+_teknoo_common_passkeys_manage:
+    path: '/passkeys'
+    methods:  ['GET', 'POST']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.passkeys.manage'
+        errorTemplate: '@@TeknooEastCommon/Error/<error>.html.twig'
+        formClass: 'Teknoo\East\CommonBundle\Form\Type\PasskeyType'
+        formOptions: { }
+        objectClass: 'Teknoo\East\Common\Object\DTO\PasskeyRegistration'
+        template: '@@TeknooEastCommon/User/passkeys.html.twig'
+        writer: '@Teknoo\East\CommonBundle\Writer\SymfonyUserWriter'
+
+_teknoo_common_passkeys_delete:
+    path: '/passkeys/delete/{credentialId}'
+    methods:  ['POST']
+    requirements:
+        credentialId: '[A-Za-z0-9_\-]+'
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.passkeys.delete'
+        csrfTokenId: 'teknoo_east_common_passkeys_delete'
+        errorTemplate: '@@TeknooEastCommon/Error/<error>.html.twig'
+        route: '_teknoo_common_passkeys_manage'
+        writer: '@Teknoo\East\CommonBundle\Writer\SymfonyUserWriter'

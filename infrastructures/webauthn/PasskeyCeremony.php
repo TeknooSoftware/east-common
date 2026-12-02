@@ -198,17 +198,17 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
      */
     private function takeOptions(string $challenge, PromiseInterface $promise): void
     {
-        /** @var Promise<string, mixed, mixed> $optionsPromise */
+        /** @var Promise<string, string, mixed> $optionsPromise */
         $optionsPromise = new Promise(
-            static fn (string $options): PromiseInterface => $promise->success($options),
-            static fn (#[SensitiveParameter] Throwable $error): PromiseInterface => $promise->fail(
-                new DomainException('teknoo.east.common.passkeys.error.unknown_challenge', 403, $error)
+            static fn (string $options): string => $options,
+            static fn (#[SensitiveParameter] Throwable $error): Throwable => new DomainException(
+                'teknoo.east.common.passkeys.error.unknown_challenge',
+                403,
+                $error,
             ),
-            true,
-            false,
         );
 
-        $this->storage->take(Base64UrlSafe::encodeUnpadded($challenge), $optionsPromise);
+        $this->storage->take(Base64UrlSafe::encodeUnpadded($challenge), $optionsPromise->next($promise));
     }
 
     /**
@@ -297,36 +297,32 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
         //A credential is unique among all users: the unique index of the mapping is not always created
         /** @var Promise<User, mixed, mixed> $uniquePromise */
         $uniquePromise = new Promise(
-            static fn (): PromiseInterface => $promise->fail(
+            static fn (User $owner, PromiseInterface $next): PromiseInterface => $next->fail(
                 new DomainException('teknoo.east.common.passkeys.error.already_exists', 400)
             ),
-            function (#[SensitiveParameter] Throwable $error) use (
+            function (
+                #[SensitiveParameter] Throwable $error,
+                PromiseInterface $next,
+            ) use (
                 $user,
                 $name,
                 $response,
                 $creationOptions,
                 $credentialRecord,
-                $promise,
             ): void {
-                if (!$error instanceof DomainException) {
-                    //A repository gives a DomainException when no user is found. Another error is a failure of the
-                    //database
-                    $promise->fail($error);
-
-                    return;
+                //A repository gives a DomainException when no user is found. Another error is a failure of the
+                //database: `next()` gives it to the next promise, called only once
+                if ($error instanceof DomainException) {
+                    $this->addPasskey($user, $name, $response, $creationOptions, $credentialRecord, $next);
                 }
-
-                $this->addPasskey($user, $name, $response, $creationOptions, $credentialRecord, $promise);
             },
-            true,
-            false,
         );
 
         $this->userLoader->fetch(
             new UserByPasskeyCredentialIdQuery(
                 Base64UrlSafe::encodeUnpadded($credentialRecord->publicKeyCredentialId),
             ),
-            $uniquePromise,
+            $uniquePromise->next($promise),
         );
     }
 
@@ -344,32 +340,24 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
 
         /** @var Promise<PublicKeyCredential, mixed, mixed> $credentialPromise */
         $credentialPromise = new Promise(
-            function (PublicKeyCredential $publicKeyCredential) use ($user, $name, $promise): void {
+            function (PublicKeyCredential $publicKeyCredential, PromiseInterface $next) use ($user, $name): void {
                 $response = $publicKeyCredential->response;
                 if (!$response instanceof AuthenticatorAttestationResponse) {
-                    $promise->fail(
-                        new DomainException('teknoo.east.common.passkeys.error.invalid_credential', 400)
-                    );
-
-                    return;
+                    throw new DomainException('teknoo.east.common.passkeys.error.invalid_credential', 400);
                 }
 
                 /** @var Promise<string, mixed, mixed> $optionsPromise */
                 $optionsPromise = new Promise(
-                    fn (string $options) => $this->checkAttestation($user, $name, $response, $options, $promise),
-                    static fn (#[SensitiveParameter] Throwable $error): PromiseInterface => $promise->fail($error),
-                    true,
-                    false,
+                    function (string $options, PromiseInterface $next) use ($user, $name, $response): void {
+                        $this->checkAttestation($user, $name, $response, $options, $next);
+                    },
                 );
 
-                $this->takeOptions($response->clientDataJSON->challenge, $optionsPromise);
+                $this->takeOptions($response->clientDataJSON->challenge, $optionsPromise->next($next));
             },
-            static fn (#[SensitiveParameter] Throwable $error): PromiseInterface => $promise->fail($error),
-            true,
-            false,
         );
 
-        $this->readCredential($credential, $credentialPromise);
+        $this->readCredential($credential, $credentialPromise->next($promise));
 
         return $this;
     }
@@ -485,23 +473,21 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
 
         /** @var Promise<User, mixed, mixed> $userPromise */
         $userPromise = new Promise(
-            fn (User $user) => $this->checkAssertion($user, $credentialId, $response, $requestOptions, $promise),
-            static function (#[SensitiveParameter] Throwable $error) use ($promise): void {
-                if (!$error instanceof DomainException) {
-                    //A repository gives a DomainException when no user is found. Another error is a failure of the
-                    //database
-                    $promise->fail($error);
-
-                    return;
+            function (User $user, PromiseInterface $next) use ($credentialId, $response, $requestOptions): void {
+                $this->checkAssertion($user, $credentialId, $response, $requestOptions, $next);
+            },
+            static function (#[SensitiveParameter] Throwable $error): Throwable {
+                //A repository gives a DomainException when no user is found. Another error is a failure of the
+                //database
+                if ($error instanceof DomainException) {
+                    return new DomainException('teknoo.east.common.passkeys.error.invalid', 403, $error);
                 }
 
-                $promise->fail(new DomainException('teknoo.east.common.passkeys.error.invalid', 403, $error));
+                return $error;
             },
-            true,
-            false,
         );
 
-        $this->userLoader->fetch(new UserByPasskeyCredentialIdQuery($credentialId), $userPromise);
+        $this->userLoader->fetch(new UserByPasskeyCredentialIdQuery($credentialId), $userPromise->next($promise));
     }
 
     public function check(string $credential, PromiseInterface $promise): PasskeyCeremonyInterface
@@ -514,32 +500,24 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
 
         /** @var Promise<PublicKeyCredential, mixed, mixed> $credentialPromise */
         $credentialPromise = new Promise(
-            function (PublicKeyCredential $publicKeyCredential) use ($promise): void {
+            function (PublicKeyCredential $publicKeyCredential, PromiseInterface $next): void {
                 $response = $publicKeyCredential->response;
                 if (!$response instanceof AuthenticatorAssertionResponse) {
-                    $promise->fail(
-                        new DomainException('teknoo.east.common.passkeys.error.invalid_credential', 400)
-                    );
-
-                    return;
+                    throw new DomainException('teknoo.east.common.passkeys.error.invalid_credential', 400);
                 }
 
                 /** @var Promise<string, mixed, mixed> $optionsPromise */
                 $optionsPromise = new Promise(
-                    fn (string $options) => $this->loadUser($publicKeyCredential, $response, $options, $promise),
-                    static fn (#[SensitiveParameter] Throwable $error): PromiseInterface => $promise->fail($error),
-                    true,
-                    false,
+                    function (string $options, PromiseInterface $next) use ($publicKeyCredential, $response): void {
+                        $this->loadUser($publicKeyCredential, $response, $options, $next);
+                    },
                 );
 
-                $this->takeOptions($response->clientDataJSON->challenge, $optionsPromise);
+                $this->takeOptions($response->clientDataJSON->challenge, $optionsPromise->next($next));
             },
-            static fn (#[SensitiveParameter] Throwable $error): PromiseInterface => $promise->fail($error),
-            true,
-            false,
         );
 
-        $this->readCredential($credential, $credentialPromise);
+        $this->readCredential($credential, $credentialPromise->next($promise));
 
         return $this;
     }

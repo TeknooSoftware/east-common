@@ -42,4 +42,14 @@ class PasskeyRegistration implements ObjectInterface
         public string $credential = '',
     ) {
     }
+
+    /*
+     * A form gives null for an empty hidden field
+     */
+    public function setCredential(?string $credential): self
+    {
+        $this->credential = $credential ?? '';
+
+        return $this;
+    }
 }

@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace Teknoo\East\CommonBundle\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -74,14 +73,6 @@ class PasskeyType extends AbstractType
                     new NotBlank(message: 'teknoo.east.common.passkeys.error.missing'),
                 ],
             ],
-        );
-
-        //Without a transformer, a hidden field turns an empty value into null: the model keeps a string
-        $builder->get('credential')->addViewTransformer(
-            new CallbackTransformer(
-                static fn (mixed $value): mixed => $value,
-                static fn (mixed $value): mixed => $value,
-            )
         );
     }
 

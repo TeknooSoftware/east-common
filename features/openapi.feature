@@ -613,6 +613,90 @@ Feature: Describe the JSON API of an application with an OpenAPI document built 
       }
       """
 
+  Scenario: Get the OpenAPI document, with the data, the tag and the summary read in the templates and loaders of routes
+    When the API client sends a "GET" request to "https://foo.com/documentation/api/openapi.json"
+    Then the API response status code is 200
+    And the API response contains:
+      """
+      {
+        "paths": {
+          "/api/v1/my_objects": {
+            "get": {
+              "tags": ["My Object"],
+              "summary": "List My Object",
+              "responses": {
+                "200": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/CollectionEnvelope",
+                        "properties": {
+                          "meta": {
+                            "type": "object",
+                            "required": ["totalPages", "page", "count"],
+                            "properties": {
+                              "totalPages": {"type": "integer"},
+                              "page": {"type": "integer"},
+                              "count": {"type": "integer"}
+                            }
+                          },
+                          "data": {"type": "array", "items": {"$ref": "#/components/schemas/MyObject.api"}}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/api/v1/user/{id}/delete": {
+            "delete": {
+              "tags": ["User"],
+              "summary": "Delete User",
+              "responses": {
+                "200": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/ObjectEnvelope",
+                        "properties": {
+                          "meta": {"$ref": "#/components/schemas/Meta"},
+                          "data": {"$ref": "#/components/schemas/User.digest"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "components": {
+          "schemas": {
+            "MyObject.api": {
+              "type": "object",
+              "properties": {
+                "@class": {"type": "string", "const": "Teknoo\\Tests\\East\\Common\\Behat\\Object\\MyObject"},
+                "id": {"type": ["string", "null"]},
+                "name": {"type": ["string", "null"]},
+                "slug": {"type": ["string", "null"]}
+              },
+              "required": ["@class", "id", "name", "slug"]
+            },
+            "User.digest": {
+              "type": "object",
+              "properties": {
+                "@class": {"type": "string", "const": "Teknoo\\East\\Common\\Object\\User"},
+                "id": {"type": ["string", "null"]},
+                "email": {"type": "string"}
+              },
+              "required": ["@class", "id", "email"]
+            }
+          }
+        }
+      }
+      """
+
   Scenario: Routes outside the API and the route of the document are not in the OpenAPI document
     When the API client sends a "GET" request to "https://foo.com/documentation/api/openapi.json"
     Then the API response status code is 200

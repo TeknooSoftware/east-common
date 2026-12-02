@@ -29,6 +29,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Stringable;
 use Teknoo\East\Common\Contracts\Recipe\Plan\RenderOpenApiDocumentEndPointInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeResponsesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Recipe\Step\OpenApi\BuildOpenApiDocument;
 use Teknoo\East\Common\Recipe\Step\Render;
@@ -43,7 +44,7 @@ use Teknoo\Recipe\Value;
 /**
  * HTTP EndPoint Recipe to render the OpenAPI document of the JSON API of the application, built from its routes.
  * The application gives all the ingredients `openApi*` in the defaults of the route, even when they are empty: the
- * query and the body of the request cannot change them.
+ * query and the body of the request cannot change them. The step `DescribeResponsesInterface` is optional.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -62,6 +63,7 @@ class RenderOpenApiDocumentEndPoint implements RenderOpenApiDocumentEndPointInte
         private readonly Render $render,
         private readonly RenderError $renderError,
         private readonly string|Stringable|null $defaultErrorTemplate = null,
+        private readonly ?DescribeResponsesInterface $describeResponses = null,
     ) {
         $this->fill($recipe);
     }
@@ -79,6 +81,11 @@ class RenderOpenApiDocumentEndPoint implements RenderOpenApiDocumentEndPointInte
 
         $recipe = $recipe->cook($this->listApiRoutes, ListApiRoutesInterface::class, [], 10);
         $recipe = $recipe->cook($this->describeRequestBodies, DescribeRequestBodiesInterface::class, [], 20);
+
+        if (null !== $this->describeResponses) {
+            $recipe = $recipe->cook($this->describeResponses, DescribeResponsesInterface::class, [], 30);
+        }
+
         $recipe = $recipe->cook($this->buildOpenApiDocument, BuildOpenApiDocument::class, [], 40);
         //Only the document is rendered: the query and the body of the request cannot give a view parameter
         $recipe = $recipe->cook(

@@ -329,7 +329,15 @@ use them:
   not described;
 * `formClass`, `objectClass` and `route`: a creation, answered by a redirection `302`;
 * `route` without `template`: a redirection `302`;
-* the error envelope for the `4XX` and `5XX` responses.
+* the error envelope for the `4XX` and `5XX` responses;
+* `template`: the `data` of the answer `200`, read in the template without rendering it. The first filter
+  `east_api_*` (or of a subclass) whose meta has no `error: true` gives the envelope and the `groups` of its context.
+  The class of the data is `objectClass`, or the class of the PHPDoc `@implements LoaderInterface<X>` of the loader,
+  described from its attributes `#[Normalize]` with the `SchemaDescriber` of East Foundation, in the component
+  `<ShortName>.<groups>`. A hash written in the template gives its keys. Groups or values computed in the template
+  leave the data free. Install `symfony/type-info` to read a short class name in the PHPDoc of the loader;
+* the class of the object of the route (`objectClass` or the loader): the tag of the operations, like `Space Project`,
+  and their summary: `List`, `Create`, `Edit`, `Delete` or `Get`, followed by the tag.
 
 The route option `openapi` completes the deduced operation (`summary`, `description`, `tags`, `security`,
 `requestBody`, `responses`): a map is merged, a list or a `schema` replaces the deduced one. `openapi: false` removes

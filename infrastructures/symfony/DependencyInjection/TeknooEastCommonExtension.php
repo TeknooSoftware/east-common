@@ -30,6 +30,9 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Extension\Extension;
+use Symfony\Component\TypeInfo\TypeContext\TypeContextFactory;
+
+use function class_exists;
 
 /**
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
@@ -50,5 +53,10 @@ class TeknooEastCommonExtension extends Extension
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../config'));
         $loader->load('services.yaml');
+
+        //TypeInfo reads the `use` of the loaders for the OpenAPI document. It does not exist in Symfony 6.4
+        if (class_exists(TypeContextFactory::class)) {
+            $container->register('teknoo.east.common.openapi.type_context_factory', TypeContextFactory::class);
+        }
     }
 }

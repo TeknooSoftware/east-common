@@ -1,5 +1,16 @@
 # Teknoo Software - Common - Change Log
 
+## [4.12.0] - 2026-12-02
+### Stable Release
+#### Evolutions
+- The OpenAPI document describes the `data` of the answers, from the filter `east_api_*` of the template of the route
+  and from `objectClass` or the loader (`@implements LoaderInterface<X>`). Requires East Foundation 9.6. A short class
+  name in the PHPDoc of the loader needs `symfony/type-info`.
+- The class of the object of a route gives the tag and the summary of its operations (`List Space Project`, `Edit
+  Space Project`...), without option in the route.
+
+Release assisted by claude.
+
 ## [4.11.1] - 2026-12-02
 ### Stable Release
 #### Fixes

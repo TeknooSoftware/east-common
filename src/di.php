@@ -53,6 +53,7 @@ use Teknoo\East\Common\Contracts\Recipe\Step\GetStreamFromMediaInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ListObjectsAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\ObjectAccessControlInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeResponsesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RenderFormInterface;
@@ -610,6 +611,11 @@ return [
     ): RenderOpenApiDocumentEndPoint {
         $defaultErrorTemplate = $container->get('teknoo.east.common.get_default_error_template');
 
+        $describeResponses = null;
+        if ($container->has(DescribeResponsesInterface::class)) {
+            $describeResponses = $container->get(DescribeResponsesInterface::class);
+        }
+
         return new RenderOpenApiDocumentEndPoint(
             $container->get(OriginalRecipeInterface::class . ':Static'),
             $container->get(ListApiRoutesInterface::class),
@@ -618,6 +624,7 @@ return [
             $container->get(Render::class),
             $container->get(RenderError::class),
             $defaultErrorTemplate,
+            $describeResponses,
         );
     },
 

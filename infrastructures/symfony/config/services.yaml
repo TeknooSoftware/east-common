@@ -338,6 +338,16 @@ services:
             - '@router'
         public: true
 
+    #The factory of TypeInfo is registered by the extension of the bundle, only when TypeInfo is installed
+    Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeResponses:
+        class: 'Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeResponses'
+        arguments:
+            - '@twig'
+            - '@service_container'
+            - '@Teknoo\East\Foundation\Normalizer\Object\SchemaDescriber'
+            - '@?teknoo.east.common.openapi.type_context_factory'
+        public: true
+
     Teknoo\East\CommonBundle\Recipe\Step\CheckCsrfToken:
         class: 'Teknoo\East\CommonBundle\Recipe\Step\CheckCsrfToken'
         arguments:

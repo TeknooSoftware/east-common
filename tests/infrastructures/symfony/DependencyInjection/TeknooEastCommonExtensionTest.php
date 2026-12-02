@@ -30,6 +30,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\TypeInfo\TypeContext\TypeContextFactory;
 use Teknoo\East\CommonBundle\DependencyInjection\TeknooEastCommonExtension;
 
 /**
@@ -68,6 +69,18 @@ class TeknooEastCommonExtensionTest extends TestCase
     {
         $this->buildExtension()->load([], $this->getContainerBuilderMock(true));
         $this->assertTrue(true);
+    }
+
+    public function testLoadRegistersTheFactoryOfTypeInfo(): void
+    {
+        $container = new ContainerBuilder();
+        $this->buildExtension()->load([], $container);
+
+        $this->assertTrue($container->hasDefinition('teknoo.east.common.openapi.type_context_factory'));
+        $this->assertSame(
+            TypeContextFactory::class,
+            $container->getDefinition('teknoo.east.common.openapi.type_context_factory')->getClass(),
+        );
     }
 
     public function testLoadErrorContainer(): void

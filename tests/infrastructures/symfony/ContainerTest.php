@@ -40,6 +40,7 @@ use Teknoo\East\Common\Contracts\Recipe\Plan\MinifierCommandInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\FormHandlingInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\CheckCsrfTokenInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeRequestBodiesInterface;
+use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\DescribeResponsesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\OpenApi\ListApiRoutesInterface;
 use Teknoo\East\Common\Contracts\Recipe\Step\RedirectClientInterface;
 use Teknoo\East\Common\Contracts\Rendering\LiveComponentBuilderInterface;
@@ -54,6 +55,7 @@ use Teknoo\East\CommonBundle\Recipe\Plan\GenerateQRCode;
 use Teknoo\East\CommonBundle\Recipe\Plan\Validate2FA;
 use Teknoo\East\CommonBundle\Recipe\Step\CheckCsrfToken;
 use Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeRequestBodies;
+use Teknoo\East\CommonBundle\Recipe\Step\OpenApi\DescribeResponses;
 use Teknoo\East\CommonBundle\Recipe\Step\OpenApi\ListApiRoutes;
 use Teknoo\East\CommonBundle\Recipe\Step\DisableTOTP;
 use Teknoo\East\CommonBundle\Recipe\Step\EnableTOTP;
@@ -204,6 +206,17 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(
             ListApiRoutesInterface::class,
             $container->get(ListApiRoutesInterface::class)
+        );
+    }
+
+    public function testDescribeResponses(): void
+    {
+        $container = $this->buildContainer();
+        $container->set(DescribeResponses::class, $this->createStub(DescribeResponses::class));
+
+        $this->assertInstanceOf(
+            DescribeResponsesInterface::class,
+            $container->get(DescribeResponsesInterface::class)
         );
     }
 

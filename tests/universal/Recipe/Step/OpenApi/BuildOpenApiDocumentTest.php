@@ -335,6 +335,141 @@ class BuildOpenApiDocumentTest extends TestCase
         self::assertSame($this->body(), $document['paths']['/other']['post']['requestBody']);
     }
 
+    public function testTheAnswersAreDescribedWithTheSchemasOfTheirData(): void
+    {
+        $schema = ['type' => 'object', 'properties' => ['name' => ['type' => 'string']], 'required' => ['name']];
+        $item = ['$ref' => '#/components/schemas/Item.api'];
+        $bag = new ParametersBag();
+
+        self::assertInstanceOf(
+            BuildOpenApiDocument::class,
+            (new BuildOpenApiDocument())(
+                bag: $bag,
+                openApiRoutes: [
+                    $this->route('get', '/item/{id}', ['GET'], ['loader' => '@loader'], ['id']),
+                    $this->route('list', '/items', ['GET'], ['itemsPerPage' => 20]),
+                    $this->route(
+                        'new',
+                        '/item/new',
+                        ['POST'],
+                        ['formClass' => 'Form', 'objectClass' => 'Item', 'route' => 'edit'],
+                    ),
+                    $this->route('other', '/other', ['GET'], []),
+                ],
+                openApiTitle: 'Title',
+                openApiVersion: '1.2.3',
+                openApiDescription: '',
+                openApiSecuritySchemes: [],
+                openApiResponseBodies: [
+                    'get' => ['envelope' => 'object', 'data' => $item],
+                    'list' => ['envelope' => 'collection', 'data' => $item],
+                    'new' => ['envelope' => 'object', 'data' => $item],
+                ],
+                openApiSchemas: ['Item.api' => $schema],
+            ),
+        );
+
+        $parameters = $bag->transform();
+        self::assertIsArray($parameters);
+        $document = $parameters['openApiDocument'];
+        self::assertIsArray($document);
+
+        self::assertSame(
+            [
+                '$ref' => '#/components/schemas/ObjectEnvelope',
+                'properties' => [
+                    'meta' => ['$ref' => '#/components/schemas/Meta'],
+                    'data' => $item,
+                ],
+            ],
+            $document['paths']['/item/{id}']['get']['responses']['200']['content']['application/json']['schema'],
+        );
+        self::assertSame(
+            [
+                '$ref' => '#/components/schemas/CollectionEnvelope',
+                'properties' => [
+                    'meta' => [
+                        'type' => 'object',
+                        'required' => ['totalPages', 'page', 'count'],
+                        'properties' => [
+                            'totalPages' => ['type' => 'integer'],
+                            'page' => ['type' => 'integer'],
+                            'count' => ['type' => 'integer'],
+                        ],
+                    ],
+                    'data' => ['type' => 'array', 'items' => $item],
+                ],
+            ],
+            $document['paths']['/items']['get']['responses']['200']['content']['application/json']['schema'],
+        );
+        self::assertSame(
+            ['302' => $this->redirection(), '400' => $this->invalidForm()] + $this->errors(),
+            $document['paths']['/item/new']['post']['responses'],
+        );
+        self::assertSame(
+            ['200' => $this->response('ObjectEnvelope')] + $this->errors(),
+            $document['paths']['/other']['get']['responses'],
+        );
+        self::assertSame(
+            ['Meta', 'ObjectEnvelope', 'CollectionEnvelope', 'FormErrorsEnvelope', 'ErrorEnvelope', 'Item.api'],
+            array_keys($document['components']['schemas']),
+        );
+        self::assertSame($schema, $document['components']['schemas']['Item.api']);
+    }
+
+    public function testTheTagAndTheSummaryComeFromTheObjectOfTheRoute(): void
+    {
+        $bag = new ParametersBag();
+
+        self::assertInstanceOf(
+            BuildOpenApiDocument::class,
+            (new BuildOpenApiDocument())(
+                bag: $bag,
+                openApiRoutes: [
+                    $this->route('list', '/items', ['GET'], ['itemsPerPage' => 20]),
+                    $this->route('edit', '/item/{id}', ['GET', 'PUT'], ['formClass' => 'Form'], ['id']),
+                    $this->route(
+                        'new',
+                        '/item/new',
+                        ['POST'],
+                        ['formClass' => 'Form', 'objectClass' => 'Item', 'route' => 'edit'],
+                    ),
+                    $this->route('delete', '/item/{id}/delete', ['DELETE'], ['deleter' => '@deleter'], ['id']),
+                    $this->route('refresh', '/item/{id}/refresh', ['POST'], ['route' => 'edit'], ['id']),
+                    $this->route('other', '/other', ['GET'], []),
+                ],
+                openApiTitle: 'Title',
+                openApiVersion: '1.2.3',
+                openApiDescription: '',
+                openApiSecuritySchemes: [],
+                openApiObjectNames: [
+                    'list' => 'SpaceProject',
+                    'edit' => 'SpaceProject',
+                    'new' => 'SpaceProject',
+                    'delete' => 'SpaceProject',
+                    'refresh' => 'JWTConfiguration',
+                ],
+            ),
+        );
+
+        $parameters = $bag->transform();
+        self::assertIsArray($parameters);
+        $document = $parameters['openApiDocument'];
+        self::assertIsArray($document);
+        $paths = $document['paths'];
+
+        self::assertSame(['Space Project'], $paths['/items']['get']['tags']);
+        self::assertSame('List Space Project', $paths['/items']['get']['summary']);
+        self::assertSame('Get Space Project', $paths['/item/{id}']['get']['summary']);
+        self::assertSame('Edit Space Project', $paths['/item/{id}']['put']['summary']);
+        self::assertSame('Create Space Project', $paths['/item/new']['post']['summary']);
+        self::assertSame('Delete Space Project', $paths['/item/{id}/delete']['delete']['summary']);
+        self::assertSame(['JWT Configuration'], $paths['/item/{id}/refresh']['post']['tags']);
+        self::assertArrayNotHasKey('summary', $paths['/item/{id}/refresh']['post']);
+        self::assertArrayNotHasKey('tags', $paths['/other']['get']);
+        self::assertArrayNotHasKey('summary', $paths['/other']['get']);
+    }
+
     public function testTheRouteOptionCompletesTheOperation(): void
     {
         $openapi = [

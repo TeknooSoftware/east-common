@@ -63,7 +63,7 @@
         "teknoo/immutable": "^3.0.22",
         "teknoo/states": "^7.1.12",
         "teknoo/recipe": "^7.3",
-        "teknoo/east-foundation": "^9.5.3"
+        "teknoo/east-foundation": "^9.6"
     },
     "require-dev": {
         "ext-mongodb" : "*",
@@ -124,6 +124,7 @@
         "symfony/translation-contracts": "^3.6.1",
         "symfony/twig-bridge": "^6.4.24||^7.4||^8.1",
         "symfony/twig-bundle": "^6.4.24||^7.4||^8.1",
+        "symfony/type-info": "^7.4||^8.1",
         "symfony/uid": "^6.4.24||^7.4||^8.1",
         "symfony/validator": "^7.4||^8.1",
         "symfony/var-dumper": "^6.4.24||^7.4||^8.1",
@@ -138,6 +139,7 @@
         "symfony/uid": "Required when using the Doctrine ODM User mapping shipped by this library (UUID v7 id generation).",
         "symfony/serializer": "Required to use the Twig filters to render JSON API responses (`east_api_*`).",
         "symfony/twig-bundle": "Required to use the Twig filters and the templates shipped for JSON API responses.",
+        "symfony/type-info": "Required to describe in the OpenAPI document the `data` of the answers, with the class of the loader.",
         "lexik/jwt-authentication-bundle": "Required to create JWT tokens from API keys or from the web form (steps and endpoints `jwt.*`)."
     },
     "archive": {

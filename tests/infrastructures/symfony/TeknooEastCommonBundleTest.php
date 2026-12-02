@@ -27,9 +27,11 @@ namespace Teknoo\Tests\East\CommonBundle;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\DependencyInjection\Security\Factory\AuthenticatorFactoryInterface;
 use Symfony\Bundle\SecurityBundle\DependencyInjection\SecurityExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Teknoo\East\CommonBundle\DependencyInjection\Security\Factory\BearerTokenAuthenticatorFactory;
+use Teknoo\East\CommonBundle\DependencyInjection\Security\Factory\PasskeyAuthenticatorFactory;
 use Teknoo\East\CommonBundle\TeknooEastCommonBundle;
 
 /**
@@ -43,9 +45,14 @@ class TeknooEastCommonBundleTest extends TestCase
     {
         $extension = $this->createMock(SecurityExtension::class);
         $extension->method('getAlias')->willReturn('security');
-        $extension->expects($this->once())
+        $expectedFactories = [BearerTokenAuthenticatorFactory::class, PasskeyAuthenticatorFactory::class];
+        $extension->expects($this->exactly(2))
             ->method('addAuthenticatorFactory')
-            ->with($this->isInstanceOf(BearerTokenAuthenticatorFactory::class));
+            ->willReturnCallback(
+                function (AuthenticatorFactoryInterface $factory) use (&$expectedFactories): void {
+                    $this->assertInstanceOf(array_shift($expectedFactories), $factory);
+                }
+            );
 
         $container = new ContainerBuilder();
         $container->registerExtension($extension);

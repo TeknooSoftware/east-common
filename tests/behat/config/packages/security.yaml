@@ -10,6 +10,8 @@ security:
             id: 'Teknoo\East\CommonBundle\Provider\RecoveringAccessUserProvider'
         with_api_key:
             id: 'Teknoo\East\CommonBundle\Provider\ApiKeysAuthenticatedUserProvider'
+        with_passkey:
+            id: 'Teknoo\East\CommonBundle\Provider\PasskeyAuthenticatedUserProvider'
 
     password_hashers:
         Teknoo\East\CommonBundle\Object\PasswordAuthenticatedUser:
@@ -67,6 +69,11 @@ security:
                 login_path: 'user_common_login'
                 default_target_path: 'user_common_home'
                 enable_csrf: false
+            passkey:
+                provider: 'with_passkey'
+                check_path: 'user_passkey_check'
+                login_path: 'user_common_login'
+                default_target_path: 'user_common_home'
             logout:
                 path: 'user_common_logout'
                 target: 'user_index'
@@ -88,6 +95,7 @@ security:
             roles: [ ROLE_USER, ROLE_RECOVERY ],
             requires_channel: https
         }
+        - { path: '^/user/passkey/options', roles: [PUBLIC_ACCESS], requires_channel: https }
         - { path: '^/user/2fa', roles: [IS_AUTHENTICATED_2FA_IN_PROGRESS], requires_channel: https }
         - { path: '^/user/2fa/check', roles: [IS_AUTHENTICATED_2FA_IN_PROGRESS], requires_channel: https }
         - { path: '^/user', roles: ROLE_USER, requires_channel: https }

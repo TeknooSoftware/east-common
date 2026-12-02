@@ -1,0 +1,19 @@
+{# @EastCommonTests/User/passkeys.json.twig : page to manage passkeys, rendered as JSON to be checked by features #}
+{% set passkeysAuth = app.user.wrappedUser.getOneAuthData('Teknoo\\East\\Common\\Object\\PasskeysAuth') %}
+{% set passkeys = [] %}
+{% if passkeysAuth is not null %}
+{% for passkey in passkeysAuth.passkeys %}
+{% set passkeys = passkeys|merge([{
+    'name': passkey.name,
+    'credentialId': passkey.credentialId,
+    'createdAt': passkey.createdAt|date('Y-m-d H:i:s'),
+    'backedUp': passkey.backedUp,
+}]) %}
+{% endfor %}
+{% endif %}
+{% set errors = east_api_form_errors(formView) %}
+{% set page = {'passkeys': passkeys, 'creationOptions': passkeyCreationOptions} %}
+{% if errors is not empty %}
+{% set page = page|merge({'errors': errors}) %}
+{% endif %}
+{{ page|east_api_object_serialization({}, 'json', {'error': errors is not empty}) }}

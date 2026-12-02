@@ -566,6 +566,96 @@ parameters:
     teknoo.east.common.bundle.bearer_tokens.authenticator.prefer_real_date: true
 ```
 
+Sign in with a passkey
+----------------------
+
+Since East Common 4.13, a user can register passkeys (WebAuthn) and sign in with one of them, without its email and
+its password. A passkey is a `Passkey`, in the `PasskeysAuth` of the user. It is a new method: the password, the
+2FA, OAuth and the recovery access do not change. The ceremonies need `web-auth/webauthn-lib` (5.3.17 or later) and
+the file `infrastructures/webauthn/di.php`. Each passkey must verify the user (biometry or PIN) and be discoverable.
+Only the attestation `none` is accepted. The options of a ceremony are kept in the session, usable once.
+
+The authenticator gives a `PasskeyToken`. Scheb asks the 2FA after a passkey only when this class is in its
+`security_tokens`. Message keys: `teknoo.east.common.passkeys.error.{missing,invalid,unknown_challenge,already_exists,
+not_configured,unavailable}` and `teknoo.east.common.passkeys.form.name`. When `rp_id` is empty, each ceremony fails
+with a 404.
+
+```yaml
+#In config/packages/east_common_di.yaml (di_bridge.definitions)
+- { priority: 20, file: '%kernel.project_dir%/vendor/teknoo/east-common/infrastructures/webauthn/di.php' }
+
+#In security.yaml
+security:
+    providers:
+        with_passkey:
+            id: 'Teknoo\East\CommonBundle\Provider\PasskeyAuthenticatedUserProvider'
+    firewalls:
+        main:
+            # The provider of the firewall must also refresh the users signed in with a passkey (a chain)
+            passkey:
+                provider: 'with_passkey'
+                check_path: 'app_passkey_check'     # route declared by the application, POST only
+                login_path: 'app_login'
+                default_target_path: 'app_home'
+                enable_csrf: true                   # field `_csrf_token`, token id `authenticate`
+    access_control:
+        - { path: '^/account/passkey/options', roles: PUBLIC_ACCESS }
+
+#In routes/common.yaml
+passkeys_login:
+    resource: '@TeknooEastCommonBundle/config/passkeys_login_routing.yaml'
+    prefix: '/account'
+
+passkeys:
+    resource: '@TeknooEastCommonBundle/config/passkeys_routing.yaml'
+    prefix: '/my-settings'
+    defaults:
+        template: '@@App/User/passkeys.html.twig'
+```
+
+```php
+//In a PHP-DI file of the application
+return [
+    'teknoo.east.common.passkeys.rp_id' => 'example.com',  // domain of the application, empty to disable passkeys
+    'teknoo.east.common.passkeys.rp_name' => 'My application',
+    // Origins of the browser, `https://<rp_id>` when the list is empty
+    'teknoo.east.common.passkeys.allowed_origins' => static fn (): ArrayObject => new ArrayObject([]),
+    'teknoo.east.common.passkeys.timeout' => 300000,        // milliseconds, given to the browser
+];
+```
+
+The bundle ships `public/js/passkey.js` (copied by `assets:install` in `public/bundles/teknooeastcommon/js/`), without
+dependency. The application adds it to a set of the minifier, and writes the HTML with these attributes:
+
+```twig
+{# Sign in page #}
+<form id="passkey-sign-in" method="post" action="{{ path('app_passkey_check') }}" hidden>
+    <input type="hidden" name="_passkey_credential" data-teknoo-passkey-credential>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+</form>
+<button type="button" data-teknoo-passkey-sign-in
+        data-options-url="{{ path('_teknoo_common_passkeys_login_options') }}" data-form="#passkey-sign-in"
+        data-error-target="#passkey-error" data-error-message="{{ 'app.passkey.refused'|trans }}">
+    Sign in with a passkey
+</button>
+<p id="passkey-error" hidden></p>
+
+{# Page of the passkeys, the view has `passkeyCreationOptions` #}
+{{ form_start(formView) }}
+    {{ form_row(formView.name) }}
+    {{ form_widget(formView.credential, {'attr': {
+        'data-teknoo-passkey-register': '',
+        'data-teknoo-passkey-credential': '',
+        'data-options': passkeyCreationOptions,
+    }}) }}
+    <button type="submit">Add a passkey</button>
+{{ form_end(formView) }}
+```
+
+A passkey is removed with a `POST` request to `_teknoo_common_passkeys_delete`, with the CSRF token
+`teknoo_east_common_passkeys_delete` in `_token`. In the registration form, a submit button with its own
+`formaction` (and `formnovalidate`) posts the form without a ceremony.
+
 Support this project
 ---------------------
 This project is free and will remain free. It is fully supported by commercial activities of SASU Teknoo Software

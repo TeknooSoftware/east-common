@@ -1,5 +1,19 @@
 # Teknoo Software - Common - Change Log
 
+## [4.13.0] - 2026-12-03
+### Stable Release
+#### Evolutions
+- Passkeys (WebAuthn), as a new `AuthDataInterface`: `PasskeysAuth` and its `Passkey`. The port
+  `PasskeyCeremonyInterface` runs the registration and the sign in. Its implementation needs `web-auth/webauthn-lib`
+  and the optional file `infrastructures/webauthn/di.php`.
+- Sign in with a passkey: key `passkey` in a firewall (options of `form_login`), provider
+  `PasskeyAuthenticatedUserProvider`, route of the options in `passkeys_login_routing.yaml`. Its token is a
+  `PasskeyToken`: add it to the `security_tokens` of scheb to ask the 2FA after a passkey.
+- Pages of the passkeys of the current user (`passkeys_routing.yaml`): list and registration (form `PasskeyType`),
+  removal with `POST` and the CSRF token `teknoo_east_common_passkeys_delete`. The application gives the template.
+- `public/js/passkey.js`, the JS of the browser for the passkeys, without dependency, driven by `data-*` attributes.
+- Requires Recipe 7.3.4: an exception thrown by the success callback of a promise goes to its next promise.
+
 ## [4.12.0] - 2026-12-02
 ### Stable Release
 #### Evolutions

@@ -127,3 +127,19 @@ Feature: Test EastDataMapper with mutable, visitable and immutable objects
     Then the API response status code is 400
     And the API response is a JSON response
     And the API response contains errors on the fields ".identity"
+
+  Scenario: Send to the API a value which has not the type that an immutable object needs
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "identity": {
+          "dateOfBirth": "2000-01-01",
+          "numberOfChildren": "two"
+        }
+      }
+      """
+    Then the API response status code is 400
+    And the API response is a JSON response
+    And the API response contains errors on the fields ".identity"

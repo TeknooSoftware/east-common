@@ -29,6 +29,7 @@ use ReflectionNamedType;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\FormInterface;
 use Teknoo\Immutable\ImmutableInterface;
+use Throwable;
 use Traversable;
 
 use function iterator_to_array;
@@ -93,8 +94,7 @@ class ImmutableDataMapper extends AbstractDataMapper
             ) {
                 $value = $currentValue;
 
-                // Doctrine ODM accepts only one parent for an embedded document. Without this copy, it changes the
-                // property of the new object, and it fails when this property is readonly
+                // Prevent issue with persisting operation and conflict
                 if ($currentValue instanceof ImmutableInterface) {
                     $value = clone $currentValue;
                 }
@@ -121,7 +121,15 @@ class ImmutableDataMapper extends AbstractDataMapper
             $params[] = $value;
         }
 
-        $viewData = $ref->newInstanceArgs($params);
+        try {
+            $viewData = $ref->newInstanceArgs($params);
+        } catch (Throwable $e) {
+            throw new TransformationFailedException(
+                message: $e->getMessage(),
+                code: 400,
+                previous: $e,
+            );
+        }
     }
 
     public function support(string $class): bool

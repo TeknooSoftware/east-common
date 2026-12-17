@@ -27,6 +27,7 @@ namespace Teknoo\Tests\East\CommonBundle\Form\DataMapper;
 
 use ArrayIterator;
 use DateTimeImmutable;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -49,11 +50,13 @@ use Teknoo\East\CommonBundle\Form\DataMapper\ImmutableDataMapper;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableNoConstructorTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableNullableNoDefaultTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableTestObject;
+use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithCheckedValueTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithGetterTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithHasserTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithIsserTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithNestedTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithRequiredDateTestObject;
+use TypeError;
 
 /**
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -474,5 +477,94 @@ class ImmutableDataMapperTest extends TestCase
             new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-18'), 5),
             $form->getData(),
         );
+    }
+
+    public function testMapFormsToDataWithAValueOfAWrongType(): void
+    {
+        $mapper = $this->buildMapper(ImmutableTestObject::class);
+
+        $formCount = $this->createFormStub('count');
+        $formCount->method('isSubmitted')->willReturn(true);
+        $formCount->method('isDisabled')->willReturn(false);
+        $formCount->method('getData')->willReturn('not a number');
+
+        $current = new ImmutableTestObject('old', 5);
+        $data = $current;
+
+        try {
+            $mapper->mapFormsToData(new ArrayIterator(['count' => $formCount]), $data);
+            $this->fail('The constructor can not be called with a text in the place of an integer');
+        } catch (TransformationFailedException $error) {
+            $this->assertSame(400, $error->getCode());
+            $this->assertInstanceOf(TypeError::class, $error->getPrevious());
+        }
+
+        $this->assertSame($current, $data);
+        $this->assertSame(5, $current->count);
+    }
+
+    public function testMapFormsToDataWithAValueRefusedByTheConstructor(): void
+    {
+        $mapper = $this->buildMapper(ImmutableWithCheckedValueTestObject::class);
+
+        $formValue = $this->createFormStub('value');
+        $formValue->method('isSubmitted')->willReturn(true);
+        $formValue->method('isDisabled')->willReturn(false);
+        $formValue->method('getData')->willReturn('');
+
+        $current = new ImmutableWithCheckedValueTestObject('old');
+        $data = $current;
+
+        try {
+            $mapper->mapFormsToData(new ArrayIterator(['value' => $formValue]), $data);
+            $this->fail('The constructor refuses an empty value');
+        } catch (TransformationFailedException $error) {
+            $this->assertSame(400, $error->getCode());
+            $this->assertInstanceOf(InvalidArgumentException::class, $error->getPrevious());
+        }
+
+        $this->assertSame($current, $data);
+    }
+
+    /**
+     * @param class-string $class
+     */
+    private function createTextForm(string $class, string $field, object $data): FormInterface
+    {
+        $builder = Forms::createFormFactoryBuilder()
+            ->addExtension(new ValidatorExtension(Validation::createValidator()))
+            ->getFormFactory()
+            ->createBuilder(FormType::class, $data, ['data_class' => $class, 'empty_data' => null]);
+
+        $builder->add($field, TextType::class);
+        $builder->setDataMapper($this->buildMapper($class));
+
+        return $builder->getForm();
+    }
+
+    public function testAValueOfAWrongTypeIsAnErrorOfTheForm(): void
+    {
+        $form = $this->createTextForm(ImmutableTestObject::class, 'count', new ImmutableTestObject('old', 5));
+        $form->submit(['count' => 'not a number']);
+
+        $this->assertFalse($form->isSynchronized());
+        $this->assertFalse($form->isValid());
+        $this->assertCount(1, $form->getErrors(true));
+        $this->assertSame('This value is not valid.', $form->getErrors()[0]->getMessage());
+    }
+
+    public function testAValueRefusedByTheConstructorIsAnErrorOfTheForm(): void
+    {
+        $form = $this->createTextForm(
+            ImmutableWithCheckedValueTestObject::class,
+            'value',
+            new ImmutableWithCheckedValueTestObject('old'),
+        );
+        $form->submit(['value' => '']);
+
+        $this->assertFalse($form->isSynchronized());
+        $this->assertFalse($form->isValid());
+        $this->assertCount(1, $form->getErrors(true));
+        $this->assertSame('This value is not valid.', $form->getErrors()[0]->getMessage());
     }
 }

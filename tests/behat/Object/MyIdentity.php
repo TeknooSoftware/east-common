@@ -46,6 +46,8 @@ class MyIdentity implements ImmutableInterface, NormalizableInterface
     public function __construct(
         #[Normalize(['crud'])]
         public readonly DateTimeInterface $dateOfBirth,
+        #[Normalize(['crud'])]
+        public readonly int $numberOfChildren = 0,
     ) {
         $this->uniqueConstructorCheck();
     }

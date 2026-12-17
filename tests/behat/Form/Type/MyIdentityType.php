@@ -27,6 +27,7 @@ namespace Teknoo\Tests\East\Common\Behat\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper;
@@ -51,6 +52,7 @@ class MyIdentityType extends AbstractType
     {
         $builder->setDataMapper($this->eastDataMapper->configure(MyIdentity::class));
         $builder->add('dateOfBirth', DateType::class, ['widget' => 'single_text']);
+        $builder->add('numberOfChildren', TextType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

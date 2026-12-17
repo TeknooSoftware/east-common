@@ -47,6 +47,8 @@ class MyContact implements IdentifiedObjectInterface, NormalizableInterface
         public ?string $name = null,
         #[Normalize(['crud'])]
         public ?MyAddress $address = null,
+        #[Normalize(['crud'])]
+        public ?MyIdentity $identity = null,
     ) {
     }
 

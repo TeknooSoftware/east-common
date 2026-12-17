@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace Teknoo\East\CommonBundle\Form\DataMapper;
 
 use ReflectionNamedType;
+use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\FormInterface;
 use Teknoo\Immutable\ImmutableInterface;
 use Traversable;
@@ -107,6 +108,14 @@ class ImmutableDataMapper extends AbstractDataMapper
                 && $parameterType->getName() === 'string'
             ) {
                 $value = '';
+            }
+
+            // Symfony changes this exception into an error of the form
+            if (null === $value && !$parameter->allowsNull()) {
+                throw new TransformationFailedException(
+                    message: 'The parameter "' . $name . '" of "' . $this->mappedClass . '" needs a value',
+                    code: 400,
+                );
             }
 
             $params[] = $value;

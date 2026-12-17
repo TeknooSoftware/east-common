@@ -87,3 +87,9 @@ services:
       - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
     tags:
       - { name: form.type }
+
+  Teknoo\Tests\East\Common\Behat\Form\Type\MyIdentityType:
+    arguments:
+      - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
+    tags:
+      - { name: form.type }

@@ -26,18 +26,23 @@ declare(strict_types=1);
 namespace Teknoo\Tests\East\CommonBundle\Form\DataMapper;
 
 use ArrayIterator;
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Symfony\Component\Form\Exception\TransformationFailedException;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
 use Symfony\Component\Form\FormConfigInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
+use Symfony\Component\Validator\Validation;
 use Teknoo\East\CommonBundle\Form\DataMapper\AbstractDataMapper;
 use Teknoo\East\CommonBundle\Form\DataMapper\DataReaderTrait;
 use Teknoo\East\CommonBundle\Form\DataMapper\ImmutableDataMapper;
@@ -48,6 +53,7 @@ use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithGetterTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithHasserTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithIsserTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithNestedTestObject;
+use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithRequiredDateTestObject;
 
 /**
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -378,6 +384,94 @@ class ImmutableDataMapperTest extends TestCase
 
         $this->assertEquals(
             new ImmutableWithNestedTestObject('', 6, new ImmutableTestObject('', 43)),
+            $form->getData(),
+        );
+    }
+
+    public function testMapFormsToDataWithoutARequiredValue(): void
+    {
+        $mapper = $this->buildMapper(ImmutableWithRequiredDateTestObject::class);
+
+        $formDate = $this->createFormStub('date', false);
+        $formDate->method('isSubmitted')->willReturn(true);
+        $formDate->method('isDisabled')->willReturn(false);
+
+        $current = new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-17'));
+        $data = $current;
+
+        try {
+            $mapper->mapFormsToData(new ArrayIterator(['date' => $formDate]), $data);
+            $this->fail('The constructor can not be called without the date');
+        } catch (TransformationFailedException $error) {
+            $this->assertStringContainsString('"date"', $error->getMessage());
+        }
+
+        $this->assertSame($current, $data);
+    }
+
+    private function createRequiredDateForm(?ImmutableWithRequiredDateTestObject $data): FormInterface
+    {
+        $builder = Forms::createFormFactoryBuilder()
+            ->addExtension(new ValidatorExtension(Validation::createValidator()))
+            ->getFormFactory()
+            ->createBuilder(
+                FormType::class,
+                $data,
+                [
+                    'data_class' => ImmutableWithRequiredDateTestObject::class,
+                    'empty_data' => null,
+                ],
+            );
+
+        $builder->add('date', DateType::class, ['widget' => 'single_text', 'input' => 'datetime_immutable']);
+        $builder->add('count', IntegerType::class);
+        $builder->setDataMapper($this->buildMapper(ImmutableWithRequiredDateTestObject::class));
+
+        return $builder->getForm();
+    }
+
+    public function testAValueWithAWrongFormatIsAnErrorOfItsField(): void
+    {
+        $form = $this->createRequiredDateForm(
+            new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-17')),
+        );
+        $form->submit(['date' => 'not a date'], false);
+
+        $this->assertFalse($form->isValid());
+        $this->assertCount(1, $form->getErrors(true));
+        $this->assertCount(1, $form->get('date')->getErrors());
+    }
+
+    public function testARequiredValueSubmittedWithNullIsAnErrorOfTheForm(): void
+    {
+        $form = $this->createRequiredDateForm(
+            new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-17'), 5),
+        );
+        $form->submit(['count' => null], false);
+
+        $this->assertFalse($form->isValid());
+        $this->assertCount(1, $form->getErrors(true));
+        $this->assertCount(1, $form->getErrors());
+    }
+
+    public function testARequiredValueNotSubmittedWithoutCurrentObjectIsAnErrorOfTheForm(): void
+    {
+        $form = $this->createRequiredDateForm(null);
+        $form->submit(['count' => 5], false);
+
+        $this->assertFalse($form->isValid());
+        $this->assertCount(1, $form->getErrors(true));
+        $this->assertCount(1, $form->getErrors());
+    }
+
+    public function testARequiredValueWithAGoodFormatIsAccepted(): void
+    {
+        $form = $this->createRequiredDateForm(null);
+        $form->submit(['date' => '2026-12-18', 'count' => 5], false);
+
+        $this->assertTrue($form->isValid());
+        $this->assertEquals(
+            new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-18'), 5),
             $form->getData(),
         );
     }

@@ -52,6 +52,7 @@ class MyContactType extends AbstractType
         $builder->setDataMapper($this->eastDataMapper->configure(MyContact::class));
         $builder->add('name', TextType::class);
         $builder->add('address', MyAddressType::class);
+        $builder->add('identity', MyIdentityType::class);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

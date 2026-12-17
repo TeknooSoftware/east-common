@@ -49,6 +49,7 @@ use Teknoo\East\CommonBundle\Form\DataMapper\DataReaderTrait;
 use Teknoo\East\CommonBundle\Form\DataMapper\ImmutableDataMapper;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableNoConstructorTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableNullableNoDefaultTestObject;
+use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableNullableWithDefaultTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithCheckedValueTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithGetterTestObject;
@@ -271,7 +272,7 @@ class ImmutableDataMapperTest extends TestCase
 
         $this->assertInstanceOf(ImmutableTestObject::class, $data);
         $this->assertSame('submitted', $data->value);
-        $this->assertSame(0, $data->count);
+        $this->assertSame(5, $data->count);
     }
 
     public function testMapFormsToDataWithNoConstructor(): void
@@ -395,9 +396,10 @@ class ImmutableDataMapperTest extends TestCase
     {
         $mapper = $this->buildMapper(ImmutableWithRequiredDateTestObject::class);
 
-        $formDate = $this->createFormStub('date', false);
+        $formDate = $this->createFormStub('date');
         $formDate->method('isSubmitted')->willReturn(true);
         $formDate->method('isDisabled')->willReturn(false);
+        $formDate->method('getData')->willReturn(null);
 
         $current = new ImmutableWithRequiredDateTestObject(new DateTimeImmutable('2026-12-17'));
         $data = $current;
@@ -566,5 +568,73 @@ class ImmutableDataMapperTest extends TestCase
         $this->assertFalse($form->isValid());
         $this->assertCount(1, $form->getErrors(true));
         $this->assertSame('This value is not valid.', $form->getErrors()[0]->getMessage());
+    }
+
+    public function testAValueWithAWrongFormatKeepsTheValueOfTheCurrentObjectInAPartialSubmission(): void
+    {
+        $form = $this->createNestedForm(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('kept', 42)),
+        );
+        $form->submit(['name' => 'new', 'count' => 'not a number'], false);
+
+        $this->assertFalse($form->get('count')->isSynchronized());
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('new', 5, new ImmutableTestObject('kept', 42)),
+            $form->getData(),
+        );
+    }
+
+    public function testAValueWithAWrongFormatKeepsTheValueOfTheCurrentObjectInACompleteSubmission(): void
+    {
+        $form = $this->createNestedForm(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('old', 42)),
+        );
+        $form->submit(
+            ['name' => 'new', 'count' => 6, 'nested' => ['value' => 'new', 'count' => 'not a number']],
+        );
+
+        $this->assertFalse($form->get('nested')->get('count')->isSynchronized());
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('new', 6, new ImmutableTestObject('new', 42)),
+            $form->getData(),
+        );
+    }
+
+    public function testAValueWithAWrongFormatWithoutCurrentObjectUsesTheDefaultValue(): void
+    {
+        $form = $this->createNestedForm(null);
+        $form->submit(['name' => 'new', 'count' => 'not a number'], false);
+
+        $this->assertFalse($form->get('count')->isSynchronized());
+        $this->assertEquals(new ImmutableWithNestedTestObject('new', 0), $form->getData());
+    }
+
+    public function testAPartialSubmissionKeepsANullValueOfTheCurrentObject(): void
+    {
+        $builder = Forms::createFormFactory()->createBuilder(
+            FormType::class,
+            new ImmutableNullableWithDefaultTestObject(null, 5),
+            ['data_class' => ImmutableNullableWithDefaultTestObject::class, 'empty_data' => null],
+        );
+        $builder->add('value', TextType::class);
+        $builder->add('count', IntegerType::class);
+        $builder->setDataMapper($this->buildMapper(ImmutableNullableWithDefaultTestObject::class));
+
+        $form = $builder->getForm();
+        $form->submit(['count' => 6], false);
+
+        $this->assertEquals(new ImmutableNullableWithDefaultTestObject(null, 6), $form->getData());
+    }
+
+    public function testAPartialSubmissionKeepsAValueReadThroughAGetter(): void
+    {
+        $form = $this->createTextForm(
+            ImmutableWithGetterTestObject::class,
+            'value',
+            new ImmutableWithGetterTestObject('kept'),
+        );
+        $form->submit([], false);
+
+        $this->assertEquals(new ImmutableWithGetterTestObject('kept'), $form->getData());
     }
 }

@@ -29,6 +29,7 @@ use ReflectionNamedType;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\FormInterface;
 use Teknoo\Immutable\ImmutableInterface;
+use Teknoo\Recipe\Promise\Promise;
 use Throwable;
 use Traversable;
 
@@ -85,19 +86,27 @@ class ImmutableDataMapper extends AbstractDataMapper
                 $value = $forms[$name]->getData();
             }
 
-            // In a partial submission, a field that is not submitted holds the value of the current object
+            // A field not submitted, or submitted with a wrong format, keeps the value of the current object
             if (
                 isset($forms[$name])
-                && !$forms[$name]->isSubmitted()
                 && !$forms[$name]->isDisabled()
-                && null !== ($currentValue = $forms[$name]->getData())
+                && (!$forms[$name]->isSubmitted() || !$forms[$name]->isSynchronized())
+                && $viewData instanceof $this->mappedClass
             ) {
-                $value = $currentValue;
+                /** @var Promise<mixed, mixed, mixed> $promise */
+                $promise = new Promise(
+                    static function (mixed $currentValue): mixed {
+                        // Prevent issue with persisting operation and conflict
+                        if ($currentValue instanceof ImmutableInterface) {
+                            return clone $currentValue;
+                        }
 
-                // Prevent issue with persisting operation and conflict
-                if ($currentValue instanceof ImmutableInterface) {
-                    $value = clone $currentValue;
-                }
+                        return $currentValue;
+                    },
+                );
+
+                $this->readField($ref, $viewData, $name, $promise->success(...));
+                $value = $promise->fetchResult(static fn (): mixed => $value);
             }
 
             $parameterType = $parameter->getType();

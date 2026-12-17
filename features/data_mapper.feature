@@ -38,3 +38,108 @@ Feature: Test EastDataMapper with mutable, visitable and immutable objects
     And An object "foo" must be updated
     And I should get in the form '{"name":"foo2","slug":"bar3","saved":"foo"}'
 
+  Scenario: Update from the API one field of an immutable object, the other fields keep their values
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "address": {
+          "city": "Paris"
+        }
+      }
+      """
+    Then the API response status code is 200
+    And An object "foo" must be updated
+    And the API response contains:
+      """
+      {
+        "data": {
+          "id": "foo",
+          "name": "Foo",
+          "address": {
+            "street": "1 main street",
+            "city": "Paris",
+            "country": {
+              "code": "FR"
+            }
+          }
+        }
+      }
+      """
+
+  Scenario: Empty from the API a field of an immutable object
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "address": {
+          "street": ""
+        }
+      }
+      """
+    Then the API response status code is 200
+    And An object "foo" must be updated
+    And the API response contains:
+      """
+      {
+        "data": {
+          "id": "foo",
+          "name": "Foo",
+          "address": {
+            "street": "",
+            "city": "Caen",
+            "country": {
+              "code": "FR"
+            }
+          }
+        }
+      }
+      """
+
+  Scenario: Send to the API a value with a wrong format, for a field that an immutable object needs
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "identity": {
+          "dateOfBirth": "not a date"
+        }
+      }
+      """
+    Then the API response status code is 400
+    And the API response is a JSON response
+    And the API response contains errors on the fields ".identity.dateOfBirth"
+
+  Scenario: Send to the API an immutable object without a value that it needs
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "identity": {
+          "dateOfBirth": null
+        }
+      }
+      """
+    Then the API response status code is 400
+    And the API response is a JSON response
+    And the API response contains errors on the fields ".identity"
+
+  Scenario: Send to the API a value which has not the type that an immutable object needs
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "identity": {
+          "dateOfBirth": "2000-01-01",
+          "numberOfChildren": "two"
+        }
+      }
+      """
+    Then the API response status code is 400
+    And the API response is a JSON response
+    And the API response contains errors on the fields ".identity"

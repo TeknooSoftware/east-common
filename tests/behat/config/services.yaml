@@ -69,3 +69,27 @@ services:
       - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
     tags:
       - { name: form.type }
+
+  Teknoo\Tests\East\Common\Behat\Form\Type\MyContactType:
+    arguments:
+      - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
+    tags:
+      - { name: form.type }
+
+  Teknoo\Tests\East\Common\Behat\Form\Type\MyAddressType:
+    arguments:
+      - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
+    tags:
+      - { name: form.type }
+
+  Teknoo\Tests\East\Common\Behat\Form\Type\MyCountryType:
+    arguments:
+      - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
+    tags:
+      - { name: form.type }
+
+  Teknoo\Tests\East\Common\Behat\Form\Type\MyIdentityType:
+    arguments:
+      - '@Teknoo\East\CommonBundle\Form\DataMapper\EastDataMapper'
+    tags:
+      - { name: form.type }

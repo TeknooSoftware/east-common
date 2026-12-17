@@ -84,3 +84,17 @@ _teknoo_common_admin_my_immutable_new:
         route: '_teknoo_common_admin_my_immutable_edit'
         cleanHtml: false
         formOptions: { }
+
+# Object with immutable objects in its fields, edited from the JSON API
+_teknoo_common_tests_json_my_contact_edit:
+    path: '/json/my_contact/{id}'
+    methods:  ['GET', 'PUT']
+    defaults:
+        _controller: 'teknoo.east.common.endpoint.crud.edit'
+        api: 'json'
+        errorTemplate: '@@TeknooEastCommon/Error/default.json.twig'
+        formClass: 'Teknoo\Tests\East\Common\Behat\Form\Type\MyContactType'
+        formOptions: { }
+        loader: '@Teknoo\Tests\East\Common\Behat\Loader\MyImmutableObjectLoader'
+        template: '@@EastCommonTests/api/MyObject/item.json.twig'
+        writer: '@Teknoo\Tests\East\Common\Behat\Writer\MyImmutableObjectWriter'

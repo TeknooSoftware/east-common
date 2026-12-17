@@ -58,32 +58,39 @@ trait DataReaderTrait
         $ref = self::getReflectionClass($mappedClass);
 
         foreach ($forms as $form) {
-            $fieldName = $form->getConfig()->getName();
+            $this->readField($ref, $viewData, $form->getConfig()->getName(), $form->setData(...));
+        }
+    }
 
-            if ($ref->hasProperty($fieldName)) {
-                $prop = $ref->getProperty($fieldName);
-                if ($prop->isPublic() && !$prop->isStatic()) {
-                    $form->setData($viewData->{$fieldName});
-                    continue;
-                }
+    /**
+     * @param ReflectionClass<object> $ref
+     * @param callable(mixed): mixed $reader
+     */
+    private function readField(ReflectionClass $ref, object $viewData, string $fieldName, callable $reader): void
+    {
+        if ($ref->hasProperty($fieldName)) {
+            $prop = $ref->getProperty($fieldName);
+            if ($prop->isPublic() && !$prop->isStatic()) {
+                $reader($viewData->{$fieldName});
+                return;
             }
+        }
 
-            $getter = 'get' . ucfirst($fieldName);
-            if (method_exists($viewData, $getter)) {
-                $form->setData($viewData->{$getter}());
-                continue;
-            }
+        $getter = 'get' . ucfirst($fieldName);
+        if (method_exists($viewData, $getter)) {
+            $reader($viewData->{$getter}());
+            return;
+        }
 
-            $hasser = 'has' . ucfirst($fieldName);
-            if (method_exists($viewData, $hasser)) {
-                $form->setData($viewData->{$hasser}());
-                continue;
-            }
+        $hasser = 'has' . ucfirst($fieldName);
+        if (method_exists($viewData, $hasser)) {
+            $reader($viewData->{$hasser}());
+            return;
+        }
 
-            $isser = 'is' . ucfirst($fieldName);
-            if (method_exists($viewData, $isser)) {
-                $form->setData($viewData->{$isser}());
-            }
+        $isser = 'is' . ucfirst($fieldName);
+        if (method_exists($viewData, $isser)) {
+            $reader($viewData->{$isser}());
         }
     }
 }

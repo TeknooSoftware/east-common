@@ -35,6 +35,9 @@ use Symfony\Component\HttpFoundation\Request as SfRequest;
 use Teknoo\East\Common\Doctrine\Object\Media;
 use Teknoo\East\Common\Object\MediaMetadata;
 use Teknoo\East\Common\Object\User;
+use Teknoo\Tests\East\Common\Behat\Object\MyAddress;
+use Teknoo\Tests\East\Common\Behat\Object\MyContact;
+use Teknoo\Tests\East\Common\Behat\Object\MyCountry;
 use Teknoo\Tests\East\Common\Behat\Object\MyObject;
 
 use function array_keys;
@@ -179,6 +182,20 @@ trait ApiTrait
     public function anObjectNamedWithTheSlug(string $id, string $name, string $slug): void
     {
         $this->getObjectRepository()->setObject(['id' => $id], new MyObject($id, $name, $slug));
+    }
+
+    #[Given('a contact :id named :name living at :street in :city with the country :country')]
+    public function aContactNamedLivingAt(
+        string $id,
+        string $name,
+        string $street,
+        string $city,
+        string $country,
+    ): void {
+        $this->getObjectRepository()->setObject(
+            ['id' => $id],
+            new MyContact($id, $name, new MyAddress($street, $city, new MyCountry($country))),
+        );
     }
 
     #[Given('a user :id named :firstName :lastName with the email :email')]

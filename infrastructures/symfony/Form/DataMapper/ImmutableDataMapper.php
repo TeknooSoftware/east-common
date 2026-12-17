@@ -26,8 +26,9 @@ declare(strict_types=1);
 namespace Teknoo\East\CommonBundle\Form\DataMapper;
 
 use ReflectionNamedType;
-use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\Exception\TransformationFailedException;
 use Teknoo\Immutable\ImmutableInterface;
+use Throwable;
 use Traversable;
 
 use function iterator_to_array;
@@ -83,6 +84,30 @@ class ImmutableDataMapper extends AbstractDataMapper
                 $value = $forms[$name]->getData();
             }
 
+            // A field not submitted, or submitted with a wrong format, keeps the value of the current object
+            if (
+                isset($forms[$name])
+                && !$forms[$name]->isDisabled()
+                && (!$forms[$name]->isSubmitted() || !$forms[$name]->isSynchronized())
+                && $viewData instanceof $this->mappedClass
+            ) {
+                $this->readField(
+                    $ref,
+                    $viewData,
+                    $name,
+                    static function (mixed $currentValue) use (&$value): void {
+                        // Prevent issue with persisting operation and conflict
+                        if ($currentValue instanceof ImmutableInterface) {
+                            $value = clone $currentValue;
+
+                            return;
+                        }
+
+                        $value = $currentValue;
+                    },
+                );
+            }
+
             $parameterType = $parameter->getType();
             if (
                 null === $value
@@ -93,10 +118,26 @@ class ImmutableDataMapper extends AbstractDataMapper
                 $value = '';
             }
 
+            // Symfony changes this exception into an error of the form
+            if (null === $value && !$parameter->allowsNull()) {
+                throw new TransformationFailedException(
+                    message: 'The parameter "' . $name . '" of "' . $this->mappedClass . '" needs a value',
+                    code: 400,
+                );
+            }
+
             $params[] = $value;
         }
 
-        $viewData = $ref->newInstanceArgs($params);
+        try {
+            $viewData = $ref->newInstanceArgs($params);
+        } catch (Throwable $e) {
+            throw new TransformationFailedException(
+                message: $e->getMessage(),
+                code: 400,
+                previous: $e,
+            );
+        }
     }
 
     public function support(string $class): bool

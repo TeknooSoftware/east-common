@@ -1,5 +1,15 @@
 # Teknoo Software - Common - Change Log
 
+## [4.13.1] - 2026-12-17
+### Stable Release
+#### Fixes
+- `ImmutableDataMapper` keeps the values of the fields that a JSON request to the API does not send: they were replaced
+  by the default values of the constructor. To empty a field, an API client must now send `""` or `null`.
+- With `ImmutableDataMapper`, a field with a wrong format keeps the value of the current object, as with
+  `MutableDataMapper`. The object got the default value of the constructor. The form stays invalid.
+- With `ImmutableDataMapper`, a missing value or a value with a wrong format that the constructor needs, and each
+  exception of the constructor (for example a `TypeError`), is now an error of the form. It was an error 500.
+
 ## [4.13.0] - 2026-12-03
 ### Stable Release
 #### Evolutions

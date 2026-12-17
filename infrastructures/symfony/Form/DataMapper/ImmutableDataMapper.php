@@ -83,6 +83,22 @@ class ImmutableDataMapper extends AbstractDataMapper
                 $value = $forms[$name]->getData();
             }
 
+            // In a partial submission, a field that is not submitted holds the value of the current object
+            if (
+                isset($forms[$name])
+                && !$forms[$name]->isSubmitted()
+                && !$forms[$name]->isDisabled()
+                && null !== ($currentValue = $forms[$name]->getData())
+            ) {
+                $value = $currentValue;
+
+                // Doctrine ODM accepts only one parent for an embedded document. Without this copy, it changes the
+                // property of the new object, and it fails when this property is readonly
+                if ($currentValue instanceof ImmutableInterface) {
+                    $value = clone $currentValue;
+                }
+            }
+
             $parameterType = $parameter->getType();
             if (
                 null === $value

@@ -32,8 +32,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use stdClass;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormConfigInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\Forms;
 use Teknoo\East\CommonBundle\Form\DataMapper\AbstractDataMapper;
 use Teknoo\East\CommonBundle\Form\DataMapper\DataReaderTrait;
 use Teknoo\East\CommonBundle\Form\DataMapper\ImmutableDataMapper;
@@ -43,6 +47,7 @@ use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithGetterTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithHasserTestObject;
 use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithIsserTestObject;
+use Teknoo\Tests\East\Common\Support\Fixtures\ImmutableWithNestedTestObject;
 
 /**
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -268,5 +273,112 @@ class ImmutableDataMapperTest extends TestCase
         $mapper->mapFormsToData(new ArrayIterator(), $data);
 
         $this->assertInstanceOf(ImmutableNoConstructorTestObject::class, $data);
+    }
+
+    private function createNestedForm(?ImmutableWithNestedTestObject $data): FormInterface
+    {
+        $builder = Forms::createFormFactory()->createBuilder(
+            FormType::class,
+            $data,
+            [
+                'data_class' => ImmutableWithNestedTestObject::class,
+                'empty_data' => null,
+            ],
+        );
+
+        $nested = $builder->create(
+            'nested',
+            FormType::class,
+            [
+                'data_class' => ImmutableTestObject::class,
+                'empty_data' => null,
+            ],
+        );
+        $nested->add('value', TextType::class);
+        $nested->add('count', IntegerType::class);
+        $nested->setDataMapper($this->buildMapper(ImmutableTestObject::class));
+
+        $builder->add('name', TextType::class);
+        $builder->add('count', IntegerType::class);
+        $builder->add($nested);
+        $builder->setDataMapper($this->buildMapper(ImmutableWithNestedTestObject::class));
+
+        return $builder->getForm();
+    }
+
+    public function testAPartialSubmissionKeepsTheValuesOfTheFieldsNotSubmitted(): void
+    {
+        $current = new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('kept', 42));
+
+        $form = $this->createNestedForm($current);
+        $form->submit(['name' => 'new'], false);
+
+        $this->assertTrue($form->isSynchronized());
+        $this->assertNotSame($current, $form->getData());
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('new', 5, new ImmutableTestObject('kept', 42)),
+            $form->getData(),
+        );
+    }
+
+    public function testAPartialSubmissionKeepsTheValuesOfANestedObject(): void
+    {
+        $form = $this->createNestedForm(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('kept', 42)),
+        );
+        $form->submit(['nested' => ['count' => 43]], false);
+
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('kept', 43)),
+            $form->getData(),
+        );
+    }
+
+    public function testAPartialSubmissionCopiesAKeptImmutableObject(): void
+    {
+        $nested = new ImmutableTestObject('kept', 42);
+
+        $form = $this->createNestedForm(new ImmutableWithNestedTestObject('old', 5, $nested));
+        $form->submit(['name' => 'new'], false);
+
+        $this->assertEquals($nested, $form->getData()->nested);
+        $this->assertNotSame($nested, $form->getData()->nested);
+    }
+
+    public function testAPartialSubmissionEmptiesAFieldSubmittedWithNull(): void
+    {
+        $form = $this->createNestedForm(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('kept', 42)),
+        );
+        $form->submit(['name' => null], false);
+
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('', 5, new ImmutableTestObject('kept', 42)),
+            $form->getData(),
+        );
+    }
+
+    public function testAPartialSubmissionWithoutCurrentObjectUsesTheDefaultValues(): void
+    {
+        $form = $this->createNestedForm(null);
+        $form->submit(['nested' => ['value' => 'new']], false);
+
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('default', 0, new ImmutableTestObject('new', 0)),
+            $form->getData(),
+        );
+    }
+
+    public function testACompleteSubmissionEmptiesTheFieldsNotSent(): void
+    {
+        $form = $this->createNestedForm(
+            new ImmutableWithNestedTestObject('old', 5, new ImmutableTestObject('old', 42)),
+        );
+        $form->submit(['count' => 6, 'nested' => ['count' => 43]]);
+
+        $this->assertEquals(
+            new ImmutableWithNestedTestObject('', 6, new ImmutableTestObject('', 43)),
+            $form->getData(),
+        );
     }
 }

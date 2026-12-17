@@ -1,5 +1,11 @@
 # Teknoo Software - Common - Change Log
 
+## [4.13.1] - 2026-12-17
+### Stable Release
+#### Fixes
+- `ImmutableDataMapper` keeps the values of the fields that a JSON request to the API does not send: they were replaced
+  by the default values of the constructor. To empty a field, an API client must now send `""` or `null`.
+
 ## [4.13.0] - 2026-12-03
 ### Stable Release
 #### Evolutions

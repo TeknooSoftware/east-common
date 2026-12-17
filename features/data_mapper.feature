@@ -38,3 +38,62 @@ Feature: Test EastDataMapper with mutable, visitable and immutable objects
     And An object "foo" must be updated
     And I should get in the form '{"name":"foo2","slug":"bar3","saved":"foo"}'
 
+  Scenario: Update from the API one field of an immutable object, the other fields keep their values
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "address": {
+          "city": "Paris"
+        }
+      }
+      """
+    Then the API response status code is 200
+    And An object "foo" must be updated
+    And the API response contains:
+      """
+      {
+        "data": {
+          "id": "foo",
+          "name": "Foo",
+          "address": {
+            "street": "1 main street",
+            "city": "Paris",
+            "country": {
+              "code": "FR"
+            }
+          }
+        }
+      }
+      """
+
+  Scenario: Empty from the API a field of an immutable object
+    Given I have DI With Symfony initialized for API
+    And a contact "foo" named "Foo" living at "1 main street" in "Caen" with the country "FR"
+    When the API client sends a "PUT" JSON request to "https://foo.com/json/my_contact/foo" with:
+      """
+      {
+        "address": {
+          "street": ""
+        }
+      }
+      """
+    Then the API response status code is 200
+    And An object "foo" must be updated
+    And the API response contains:
+      """
+      {
+        "data": {
+          "id": "foo",
+          "name": "Foo",
+          "address": {
+            "street": "",
+            "city": "Caen",
+            "country": {
+              "code": "FR"
+            }
+          }
+        }
+      }
+      """

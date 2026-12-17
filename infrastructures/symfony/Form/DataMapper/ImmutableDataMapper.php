@@ -27,9 +27,7 @@ namespace Teknoo\East\CommonBundle\Form\DataMapper;
 
 use ReflectionNamedType;
 use Symfony\Component\Form\Exception\TransformationFailedException;
-use Symfony\Component\Form\FormInterface;
 use Teknoo\Immutable\ImmutableInterface;
-use Teknoo\Recipe\Promise\Promise;
 use Throwable;
 use Traversable;
 
@@ -93,20 +91,21 @@ class ImmutableDataMapper extends AbstractDataMapper
                 && (!$forms[$name]->isSubmitted() || !$forms[$name]->isSynchronized())
                 && $viewData instanceof $this->mappedClass
             ) {
-                /** @var Promise<mixed, mixed, mixed> $promise */
-                $promise = new Promise(
-                    static function (mixed $currentValue): mixed {
+                $this->readField(
+                    $ref,
+                    $viewData,
+                    $name,
+                    static function (mixed $currentValue) use (&$value): void {
                         // Prevent issue with persisting operation and conflict
                         if ($currentValue instanceof ImmutableInterface) {
-                            return clone $currentValue;
+                            $value = clone $currentValue;
+
+                            return;
                         }
 
-                        return $currentValue;
+                        $value = $currentValue;
                     },
                 );
-
-                $this->readField($ref, $viewData, $name, $promise->success(...));
-                $value = $promise->fetchResult(static fn (): mixed => $value);
             }
 
             $parameterType = $parameter->getType();

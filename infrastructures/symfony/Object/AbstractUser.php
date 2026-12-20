@@ -31,6 +31,8 @@ use Teknoo\East\Common\Object\StoredPassword;
 use Teknoo\East\Common\Object\User;
 use Teknoo\East\Common\Object\User as BaseUser;
 
+use function array_unique;
+use function array_values;
 use function hash;
 use function is_array;
 use function iterator_to_array;
@@ -47,9 +49,27 @@ abstract class AbstractUser implements
     UserInterface,
     EquatableInterface
 {
+    /**
+     * @var array<string>
+     */
+    private array $additionalRoles = [];
+
     public function __construct(
         private readonly BaseUser $user,
     ) {
+    }
+
+    /**
+     * Roles that Symfony adds to the roles of the wrapped user. The wrapped user, which the application saves, does not
+     * get them. A second call replaces the roles of the first one.
+     *
+     * @param array<string> $roles
+     */
+    public function setAdditionalRoles(array $roles): self
+    {
+        $this->additionalRoles = $roles;
+
+        return $this;
     }
 
     /**
@@ -59,10 +79,10 @@ abstract class AbstractUser implements
     {
         $roles = $this->user->getRoles();
         if (!is_array($roles)) {
-            return iterator_to_array($roles);
+            $roles = iterator_to_array($roles);
         }
 
-        return $roles;
+        return array_values(array_unique([...$roles, ...$this->additionalRoles]));
     }
 
     public function getUserIdentifier(): string

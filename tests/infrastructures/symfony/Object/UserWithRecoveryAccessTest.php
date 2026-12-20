@@ -155,6 +155,31 @@ class UserWithRecoveryAccessTest extends AbstractUserTests
     }
 
     #[\Override]
+    public function testGetRolesWithAdditionalRoles(): void
+    {
+        $user = $this->buildObject();
+        $this->assertSame($user, $user->setAdditionalRoles(['bar', 'baz']));
+
+        $this->assertSame(
+            ['ROLE_RECOVERY'],
+            $user->getRoles()
+        );
+    }
+
+    #[\Override]
+    public function testAdditionalRolesReplaceThePreviousOnes(): void
+    {
+        $user = $this->buildObject();
+        $user->setAdditionalRoles(['bar']);
+        $user->setAdditionalRoles(['baz']);
+
+        $this->assertSame(
+            ['ROLE_RECOVERY'],
+            $user->getRoles()
+        );
+    }
+
+    #[\Override]
     public function testGetHash(): void
     {
         $this->getUser()

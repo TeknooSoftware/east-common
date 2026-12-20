@@ -1,5 +1,13 @@
 # Teknoo Software - Common - Change Log
 
+## [4.14.0] - 2026-12-20
+### Stable Release
+#### Evolutions
+- `AbstractUser::setAdditionalRoles()` gives to a Symfony user roles that its `User` does not have. They are in
+  `getRoles()`, so in the security token, and they are never saved. A recovery session keeps its temporary role only.
+- `OAuth2Authenticator` gives the user of `ThirdPartyAuthenticatedUserProvider`, its new optional argument: a decoration
+  of this provider applies to the users of OAuth2 too.
+
 ## [4.13.1] - 2026-12-17
 ### Stable Release
 #### Fixes

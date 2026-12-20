@@ -104,6 +104,44 @@ abstract class AbstractUserTests extends TestCase
         );
     }
 
+    public function testGetRolesWithAdditionalRoles(): void
+    {
+        $this->getUser()
+            ->expects($this->never())
+            ->method('setRoles');
+        $this->getUser()
+            ->method('getRoles')
+            ->willReturn(['foo','bar']);
+
+        $user = $this->buildObject();
+        $this->assertSame($user, $user->setAdditionalRoles(['bar', 'baz']));
+
+        $this->assertSame(
+            ['foo', 'bar', 'baz'],
+            $user->getRoles()
+        );
+        $this->assertSame(
+            ['foo', 'bar'],
+            $user->getWrappedUser()->getRoles()
+        );
+    }
+
+    public function testAdditionalRolesReplaceThePreviousOnes(): void
+    {
+        $this->getUser(true)
+            ->method('getRoles')
+            ->willReturn(new ArrayIterator(['foo']));
+
+        $user = $this->buildObject();
+        $user->setAdditionalRoles(['bar']);
+        $user->setAdditionalRoles(['baz']);
+
+        $this->assertSame(
+            ['foo', 'baz'],
+            $user->getRoles()
+        );
+    }
+
     public function testGetUserIdentifier(): void
     {
         $this->getUser()

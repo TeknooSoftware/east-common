@@ -533,6 +533,7 @@ services:
             - '@Teknoo\East\Common\Loader\UserLoader'
             - '@Teknoo\East\CommonBundle\Writer\SymfonyUserWriter'
             - '@Teknoo\East\CommonBundle\Contracts\Security\Authenticator\UserConverterInterface'
+            - '@Teknoo\East\CommonBundle\Provider\ThirdPartyAuthenticatedUserProvider'
 
     # Parent of the authenticators of the firewalls with the key `bearer_token` (see BearerTokenAuthenticatorFactory)
     Teknoo\East\CommonBundle\Security\Authenticator\BearerTokenAuthenticator:

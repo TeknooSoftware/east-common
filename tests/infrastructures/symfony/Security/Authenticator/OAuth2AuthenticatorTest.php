@@ -37,6 +37,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Teknoo\East\Common\Loader\UserLoader;
@@ -357,6 +358,73 @@ class OAuth2AuthenticatorTest extends TestCase
         $this->assertInstanceOf(
             ThirdPartyAuthenticatedUser::class,
             $user
+        );
+    }
+
+    public function testAuthenticateGivesTheUserOfTheProvider(): void
+    {
+        $token = $this->createStub(AccessToken::class);
+        $token->method('getToken')->willReturn('the-token');
+
+        $client = $this->createStub(OAuth2ClientInterface::class);
+        $client->method('getAccessToken')->willReturn($token);
+        $client->method('fetchUserFromToken')->willReturn(
+            $this->createStub(ResourceOwnerInterface::class)
+        );
+
+        $this->getClientRegistry(true)
+            ->method('getClient')
+            ->willReturn($client);
+
+        $this->getUserConverterInterface(true)
+            ->method('extractEmail')
+            ->willReturnCallback(
+                function (ResourceOwnerInterface $owner, PromiseInterface $promise): UserConverterInterface {
+                    $promise->success('foo@bar');
+
+                    return $this->getUserConverterInterface();
+                }
+            );
+
+        $eastUser = new User()->setEmail('foo@bar');
+        $this->getLoader(true)
+            ->method('fetch')
+            ->willReturnCallback(
+                function ($query, PromiseInterface $promise) use ($eastUser): UserLoader {
+                    $promise->success($eastUser);
+
+                    return $this->getLoader();
+                }
+            );
+
+        $this->getSymfonyUserWriter()
+            ->expects($this->once())
+            ->method('save')
+            ->with($eastUser);
+
+        $userOfProvider = new ThirdPartyAuthenticatedUser($eastUser, new ThirdPartyAuth());
+        $provider = $this->createMock(UserProviderInterface::class);
+        $provider->expects($this->once())
+            ->method('refreshUser')
+            ->with(
+                $this->callback(
+                    static fn (ThirdPartyAuthenticatedUser $user): bool => $eastUser === $user->getWrappedUser()
+                        && 'the-token' === $user->getPassword(),
+                )
+            )
+            ->willReturn($userOfProvider);
+
+        $authenticator = new OAuth2Authenticator(
+            $this->getClientRegistry(true),
+            $this->getLoader(true),
+            $this->getSymfonyUserWriter(),
+            $this->getUserConverterInterface(true),
+            $provider,
+        );
+
+        $this->assertSame(
+            $userOfProvider,
+            $authenticator->authenticate(new Request([], [], ['_oauth_client_key' => 'foo']))->getUser(),
         );
     }
 

@@ -37,6 +37,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
@@ -71,11 +72,15 @@ class OAuth2Authenticator extends BaseAuthenticator
 {
     private const string PROTOCOL = 'oauth2';
 
+    /**
+     * @param UserProviderInterface<UserInterface>|null $userProvider
+     */
     public function __construct(
         private readonly ClientRegistry $clientRegistry,
         private readonly UserLoader $loader,
         private readonly SymfonyUserWriter $userWriter,
         private readonly UserConverterInterface $userConverter,
+        private readonly ?UserProviderInterface $userProvider = null,
     ) {
     }
 
@@ -233,7 +238,11 @@ class OAuth2Authenticator extends BaseAuthenticator
                         $promise,
                     );
 
-                    return $promise->fetchResult() ?? throw new AuthenticationException('User unavailable');
+                    $user = $promise->fetchResult() ?? throw new AuthenticationException('User unavailable');
+
+                    //The other authenticators get their user from the provider: an application which decorates this
+                    //provider gets the users of OAuth2 too
+                    return $this->userProvider?->refreshUser($user) ?? $user;
                 }
             )
         );

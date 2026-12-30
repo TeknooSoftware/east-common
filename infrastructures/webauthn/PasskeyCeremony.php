@@ -91,7 +91,6 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
         private readonly AlgorithmManager $algorithmManager,
         private readonly DatesService $datesService,
         private readonly string $relyingPartyId,
-        private readonly string $relyingPartyName,
         private readonly int $timeout,
         private readonly bool $preferRealDate = false,
     ) {
@@ -151,7 +150,6 @@ class PasskeyCeremony implements PasskeyCeremonyInterface
             $challenge,
             PublicKeyCredentialCreationOptions::create(
                 rp: PublicKeyCredentialRpEntity::create(
-                    name: $this->relyingPartyName,
                     id: $this->relyingPartyId,
                 ),
                 user: PublicKeyCredentialUserEntity::create(

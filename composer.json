@@ -136,7 +136,7 @@
         "twig/twig": "^3.23",
         "twig/cssinliner-extra": "^3.23",
         "twig/inky-extra": "^3.23",
-        "web-auth/webauthn-lib": "^5.3.17"
+        "web-auth/webauthn-lib": "^5.3.17||^6.0"
     },
     "suggest": {
         "symfony/uid": "Required when using the Doctrine ODM User mapping shipped by this library (UUID v7 id generation).",

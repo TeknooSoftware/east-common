@@ -72,7 +72,6 @@ class ContainerTest extends TestCase
     {
         $container = $this->buildContainer([
             'teknoo.east.common.passkeys.rp_id' => 'example.com',
-            'teknoo.east.common.passkeys.rp_name' => 'Example',
             'teknoo.east.common.passkeys.allowed_origins' => new ArrayObject(['https://example.com']),
         ]);
 
@@ -84,7 +83,6 @@ class ContainerTest extends TestCase
     {
         $container = $this->buildContainer([
             'teknoo.east.common.passkeys.rp_id' => 'example.com',
-            'teknoo.east.common.passkeys.rp_name' => 'Example',
             'teknoo.east.common.passkeys.allowed_origins' => [],
         ]);
 
@@ -95,7 +93,6 @@ class ContainerTest extends TestCase
     {
         $container = $this->buildContainer([
             'teknoo.east.common.passkeys.rp_id' => 'example.com',
-            'teknoo.east.common.passkeys.rp_name' => 'Example',
             'teknoo.east.common.passkeys.allowed_origins' => 'https://example.com',
         ]);
 

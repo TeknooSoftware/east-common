@@ -1,5 +1,12 @@
 # Teknoo Software - Common - Change Log
 
+## [4.14.1] - 2026-12-30
+### Stable Release
+#### Fixes
+- Support `web-auth/webauthn-lib` 6: the registration of a passkey failed with an error 500.
+- The name of the relying party is no longer sent: WebAuthn sends its id in its place. `PasskeyCeremony` loses its
+  argument `relyingPartyName`, and `teknoo.east.common.passkeys.rp_name` is no longer read.
+
 ## [4.14.0] - 2026-12-20
 ### Stable Release
 #### Evolutions

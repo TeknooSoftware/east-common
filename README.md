@@ -617,7 +617,6 @@ passkeys:
 //In a PHP-DI file of the application
 return [
     'teknoo.east.common.passkeys.rp_id' => 'example.com',  // domain of the application, empty to disable passkeys
-    'teknoo.east.common.passkeys.rp_name' => 'My application',
     // Origins of the browser, `https://<rp_id>` when the list is empty
     'teknoo.east.common.passkeys.allowed_origins' => static fn (): ArrayObject => new ArrayObject([]),
     'teknoo.east.common.passkeys.timeout' => 300000,        // milliseconds, given to the browser

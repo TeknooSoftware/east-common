@@ -96,7 +96,7 @@ All verification must be performed via the provided `Makefile`.
 - The port `Teknoo\East\Common\Contracts\User\PasskeyCeremonyInterface` runs the registration and the sign in. Its
   only implementation is in `infrastructures/webauthn/` (namespace `Teknoo\East\Common\WebAuthn\`, library
   `web-auth/webauthn-lib`, in `require-dev` and `suggest`): no `Webauthn\` class in `src/`. Its `di.php` is optional
-  and needs `teknoo.east.common.passkeys.{rp_id,rp_name,allowed_origins}`.
+  and needs `teknoo.east.common.passkeys.{rp_id,allowed_origins}`.
 - `PasskeyOptionsStorage` keeps the options of each ceremony in the Symfony session, by challenge, usable once.
 - `PasskeyAuthenticator` (firewall key `passkey`, `PasskeyAuthenticatorFactory`) gives a `PasskeyToken`: scheb asks
   the 2FA only when this class is in its `security_tokens`. `PasskeyAuthenticatedUserProvider` refreshes these users.

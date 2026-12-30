@@ -53,12 +53,11 @@ return [
     PasskeyCeremonyInterface::class => get(PasskeyCeremony::class),
     PasskeyCeremony::class => static function (ContainerInterface $container): PasskeyCeremony {
         $relyingPartyId = $container->get('teknoo.east.common.passkeys.rp_id');
-        $relyingPartyName = $container->get('teknoo.east.common.passkeys.rp_name');
         $configuredOrigins = $container->get('teknoo.east.common.passkeys.allowed_origins');
 
-        if (!is_string($relyingPartyId) || !is_string($relyingPartyName) || !is_iterable($configuredOrigins)) {
+        if (!is_string($relyingPartyId) || !is_iterable($configuredOrigins)) {
             throw new DomainException(
-                'teknoo.east.common.passkeys.rp_id and teknoo.east.common.passkeys.rp_name must be strings, '
+                'teknoo.east.common.passkeys.rp_id must be a string, '
                 . 'teknoo.east.common.passkeys.allowed_origins must be a list',
                 500,
             );
@@ -116,7 +115,6 @@ return [
             algorithmManager: $algorithmManager,
             datesService: $datesService,
             relyingPartyId: $relyingPartyId,
-            relyingPartyName: $relyingPartyName,
             timeout: $timeout,
             preferRealDate: $preferRealDate,
         );

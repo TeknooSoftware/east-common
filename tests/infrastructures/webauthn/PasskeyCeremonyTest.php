@@ -141,7 +141,6 @@ class PasskeyCeremonyTest extends TestCase
             UserLoader::class => new UserLoader($repository),
             DatesService::class => $datesService,
             'teknoo.east.common.passkeys.rp_id' => $relyingPartyId,
-            'teknoo.east.common.passkeys.rp_name' => 'Example',
             'teknoo.east.common.passkeys.allowed_origins' => new ArrayObject($allowedOrigins),
         ]);
 
@@ -264,7 +263,7 @@ class PasskeyCeremonyTest extends TestCase
 
         $options = json_decode($this->prepareCreation($ceremony, $user), true);
         self::assertIsArray($options);
-        self::assertSame(['id' => 'example.com', 'name' => 'Example'], $options['rp']);
+        self::assertSame(['id' => 'example.com', 'name' => 'example.com'], $options['rp']);
         self::assertSame('john@example.com', $options['user']['name']);
         self::assertSame('John Doe', $options['user']['displayName']);
         self::assertSame('required', $options['authenticatorSelection']['userVerification']);

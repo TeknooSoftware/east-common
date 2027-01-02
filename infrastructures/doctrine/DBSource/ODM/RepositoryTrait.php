@@ -230,7 +230,7 @@ trait RepositoryTrait
             if (!empty($result)) {
                 $promise->success($result);
             } else {
-                $error = new DomainException('Object not found');
+                $error = new DomainException('Object not found', 404);
             }
         } catch (Throwable $catchedError) {
             $error = $catchedError;

@@ -445,7 +445,11 @@ trait RepositoryTestTrait
     {
         $promise = $this->createMock(PromiseInterface::class);
         $promise->expects($this->never())->method('success');
-        $promise->expects($this->once())->method('fail')->with($this->callback(fn ($value): bool => $value instanceof \DomainException));
+        $promise->expects($this->once())
+            ->method('fail')
+            ->with($this->callback(
+                fn ($value): bool => $value instanceof \DomainException && 404 === $value->getCode()
+            ));
 
         $this->getDoctrineObjectRepositoryMock()
             ->expects($this->once())

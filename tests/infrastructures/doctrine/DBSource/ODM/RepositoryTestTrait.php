@@ -441,7 +441,9 @@ trait RepositoryTestTrait
         $promise->expects($this->never())->method('success');
         $promise->expects($this->once())
             ->method('fail')
-            ->with($this->callback(fn ($value): bool => $value instanceof \DomainException));
+            ->with($this->callback(
+                fn ($value): bool => $value instanceof \DomainException && 404 === $value->getCode()
+            ));
 
         $query = $this->createMock(Query::class);
         $query->expects($this->once())->method('getSingleResult')->willReturn(null);

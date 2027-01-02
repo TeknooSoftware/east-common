@@ -1,5 +1,11 @@
 # Teknoo Software - Common - Change Log
 
+## [4.14.2] - 2027-01-02
+### Stable Release
+#### Fixes
+- `findOneBy()` of the Doctrine repositories (ODM and Common) fails with the code 404 when there is no object, as
+  `find()`. The code was 0: without another error handler, the page of the error had the status 500.
+
 ## [4.14.1] - 2026-12-30
 ### Stable Release
 #### Fixes
